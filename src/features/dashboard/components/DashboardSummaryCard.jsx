@@ -16,8 +16,8 @@ export function DashboardSummaryCard({
 }) {
   const Icon = icon;
   return (
-    <div className="rounded-[10px] border border-[var(--sp-border)] bg-white p-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className="min-h-[102px] rounded-[10px] border border-[var(--sp-border)] bg-white p-4">
+      <div className="flex min-h-7 items-center justify-between gap-2">
         <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sp-text-secondary)]">
           {title}
         </p>

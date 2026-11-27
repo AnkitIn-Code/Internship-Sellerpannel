@@ -219,14 +219,20 @@ export function ProductsPage() {
       </div>
 
       {summaryQuery.isLoading ? (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div
+          aria-hidden="true"
+          className="grid grid-cols-2 gap-3 lg:grid-cols-4"
+        >
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="space-y-2 rounded-[10px] border border-[var(--sp-border)] bg-white p-4"
+              className="min-h-[102px] rounded-[10px] border border-[var(--sp-border)] bg-white p-4"
             >
-              <Skeleton className="h-3.5 w-24" />
-              <Skeleton className="h-7 w-14" />
+              <div className="flex min-h-7 items-center justify-between gap-2">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-7 w-7 rounded-[7px]" />
+              </div>
+              <Skeleton className="mt-2 h-8 w-16" />
             </div>
           ))}
         </div>
@@ -287,10 +293,29 @@ export function ProductsPage() {
       />
 
       {isLoading ? (
-        <div className="space-y-3 rounded-[10px] border border-[var(--sp-border)] bg-white p-4">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-11 w-full" />
-          ))}
+        <div
+          aria-hidden="true"
+          className="w-full min-w-0 overflow-hidden rounded-[10px] border border-[var(--sp-border)] bg-white"
+        >
+          <div className="flex h-[34px] items-center border-b border-[var(--sp-border)] bg-[var(--sp-bg-secondary)]/50 px-4">
+            <Skeleton className="h-3.5 w-28" />
+          </div>
+          <div className="h-[37px] border-b border-[var(--sp-border)] bg-[var(--sp-bg-secondary)] px-4" />
+          <div className="divide-y divide-[var(--sp-border)]">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <div key={idx} className="flex h-[52px] items-center gap-4 px-4">
+                <Skeleton className="h-4 w-4 rounded-[4px]" />
+                <Skeleton className="h-[34px] w-[34px] rounded-[7px]" />
+                <Skeleton className="h-4 w-44" />
+                <Skeleton className="ml-auto h-4 w-20" />
+                <Skeleton className="h-5 w-16" />
+              </div>
+            ))}
+          </div>
+          <div className="flex h-[57px] items-center justify-between border-t border-[var(--sp-border)] px-4">
+            <Skeleton className="h-4 w-40" />
+            <Skeleton className="h-8 w-56" />
+          </div>
         </div>
       ) : isError ? (
         <ErrorState
