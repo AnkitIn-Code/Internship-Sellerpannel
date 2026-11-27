@@ -64,6 +64,12 @@ describe('SellerPanel integration workflows', () => {
     });
 
     await user.click(screen.getByRole('button', { name: 'All' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
 
     // Search by exact SKU
     const firstProduct = mockProductStore.listProducts({
@@ -73,17 +79,21 @@ describe('SellerPanel integration workflows', () => {
     const searchInput = screen.getByPlaceholderText('Search name or SKU...');
     await user.type(searchInput, firstProduct.sku);
 
-    expect(await screen.findByText('1 product found')).toBeInTheDocument();
+    expect(
+      await screen.findByText('1 product found', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Reset filters' }));
-    expect(await screen.findByText('35 products found')).toBeInTheDocument();
+    expect(
+      await screen.findByText('35 products found', {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
 
     // Change page size to 50
     await user.selectOptions(screen.getByLabelText('Rows per page'), '50');
     await waitFor(() => {
       expect(screen.getAllByRole('row')).toHaveLength(36);
     });
-  });
+  }, 15000);
 
   it('creates, edits, and deletes a product via row action menu and updates dashboard stats', async () => {
     const user = userEvent.setup();

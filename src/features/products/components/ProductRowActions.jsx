@@ -2,6 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
+function computeMenuPosition(triggerEl) {
+  const rect = triggerEl?.getBoundingClientRect();
+  if (!rect) {
+    return null;
+  }
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const openUpward = spaceBelow < 110;
+  return {
+    top: openUpward ? rect.top - 84 : rect.bottom + 4,
+    right: Math.max(8, window.innerWidth - rect.right),
+    offscreen: rect.bottom < 0 || rect.top > window.innerHeight,
+  };
+}
+
 export function ProductRowActions({ product, onRequestDelete }) {
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, right: 0 });
@@ -14,14 +28,9 @@ export function ProductRowActions({ product, onRequestDelete }) {
       return;
     }
 
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (rect) {
-      const spaceBelow = window.innerHeight - rect.bottom;
-      const openUpward = spaceBelow < 110;
-      setMenuPos({
-        top: openUpward ? rect.top - 84 : rect.bottom + 4,
-        right: Math.max(8, window.innerWidth - rect.right),
-      });
+    const pos = computeMenuPosition(triggerRef.current);
+    if (pos) {
+      setMenuPos({ top: pos.top, right: pos.right });
     }
     setOpen(true);
   };
@@ -48,14 +57,22 @@ export function ProductRowActions({ product, onRequestDelete }) {
     };
 
     const handleViewportChange = (event) => {
+      if (event.type === 'resize') {
+        setOpen(false);
+        return;
+      }
       if (
-        event.type === 'resize' ||
         event.target === document ||
         event.target === window ||
         (event.target instanceof Node &&
           event.target.contains(triggerRef.current))
       ) {
-        setOpen(false);
+        const pos = computeMenuPosition(triggerRef.current);
+        if (!pos || pos.offscreen) {
+          setOpen(false);
+        } else {
+          setMenuPos({ top: pos.top, right: pos.right });
+        }
       }
     };
 

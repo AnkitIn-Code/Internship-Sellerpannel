@@ -136,12 +136,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1338,
+                      "duration": 1505,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:13:09.414Z",
+                      "startTime": "2026-11-27T20:28:43.900Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -170,12 +170,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7136,
+                      "duration": 7124,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:13:10.900Z",
+                      "startTime": "2026-11-27T20:28:45.577Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -204,12 +204,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1950,
+                      "duration": 2364,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:13:18.052Z",
+                      "startTime": "2026-11-27T20:28:52.718Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -219,7 +219,7 @@
               ],
               "id": "1069388538d443c58eac-83140858161d5993fdf7",
               "file": "sellerpanel.spec.js",
-              "line": 112,
+              "line": 115,
               "column": 3
             },
             {
@@ -238,12 +238,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1434,
+                      "duration": 1525,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:13:20.016Z",
+                      "startTime": "2026-11-27T20:28:55.093Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -253,7 +253,7 @@
               ],
               "id": "1069388538d443c58eac-c87e52768695f20d71e7",
               "file": "sellerpanel.spec.js",
-              "line": 143,
+              "line": 156,
               "column": 3
             },
             {
@@ -272,12 +272,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 6659,
+                      "duration": 7055,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:13:21.464Z",
+                      "startTime": "2026-11-27T20:28:56.646Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -287,7 +287,7 @@
               ],
               "id": "1069388538d443c58eac-78ea1e5e6a4c5011bc2b",
               "file": "sellerpanel.spec.js",
-              "line": 174,
+              "line": 187,
               "column": 3
             }
           ]
@@ -297,8 +297,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-27T20:13:08.578Z",
-    "duration": 19617.435,
+    "startTime": "2026-11-27T20:28:43.040Z",
+    "duration": 20741.172000000002,
     "expected": 5,
     "skipped": 0,
     "unexpected": 0,

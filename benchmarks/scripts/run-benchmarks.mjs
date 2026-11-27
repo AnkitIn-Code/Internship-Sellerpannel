@@ -522,6 +522,7 @@ async function runBulkOperationsBenchmark(browser) {
   }
 
   await page.getByRole('link', { name: 'Overview' }).click();
+  await page.getByRole('heading', { name: 'Catalog Overview' }).waitFor();
   await page.getByText('Total Products').waitFor();
   const totalVisible = await page
     .getByRole('region', { name: 'Inventory summary' })

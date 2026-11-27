@@ -82,6 +82,9 @@ test.describe('SellerPanel End-to-End Workflows', () => {
     await expect(
       page.locator('tbody').getByText('MacOS Mechanical Keyboard', { exact: true }),
     ).toBeVisible();
+    await expect(
+      page.locator('tbody tr').first().getByText('Low Stock'),
+    ).toBeVisible();
 
     // Verify dashboard reflects 1,001 total products
     await page.getByRole('link', { name: 'Overview' }).click();

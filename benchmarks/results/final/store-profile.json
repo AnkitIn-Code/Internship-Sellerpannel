@@ -1,0 +1,186 @@
+{
+  "stage": "final",
+  "gitCommit": "3d44ba5",
+  "timestamp": "2026-11-27T20:33:08.232Z",
+  "note": "Pure Node/V8 in-memory mockProductStore.listProducts execution time (excluding MSW network interception and 60ms simulated latency).",
+  "trials": 30,
+  "warmup": 5,
+  "workloads": [
+    {
+      "datasetSize": 1000,
+      "datasetInitMs": 5.844,
+      "defaultCreatedAtDesc": {
+        "trials": 30,
+        "medianMs": 0.002,
+        "p95Ms": 0.005,
+        "minMs": 0.002,
+        "maxMs": 0.009,
+        "totalItemsMatched": 1000
+      },
+      "searchSkuExact": {
+        "trials": 30,
+        "medianMs": 0.136,
+        "p95Ms": 0.271,
+        "minMs": 0.075,
+        "maxMs": 0.292,
+        "totalItemsMatched": 1
+      },
+      "searchNameSubstring": {
+        "trials": 30,
+        "medianMs": 0.076,
+        "p95Ms": 0.116,
+        "minMs": 0.071,
+        "maxMs": 0.122,
+        "totalItemsMatched": 43
+      },
+      "filterCategoryAndStock": {
+        "trials": 30,
+        "medianMs": 0.04,
+        "p95Ms": 0.063,
+        "minMs": 0.038,
+        "maxMs": 0.074,
+        "totalItemsMatched": 42
+      },
+      "sortPriceAsc": {
+        "trials": 30,
+        "medianMs": 0.002,
+        "p95Ms": 0.003,
+        "minMs": 0.002,
+        "maxMs": 0.003,
+        "totalItemsMatched": 1000
+      }
+    },
+    {
+      "datasetSize": 10000,
+      "datasetInitMs": 44.543,
+      "defaultCreatedAtDesc": {
+        "trials": 30,
+        "medianMs": 0.003,
+        "p95Ms": 0.004,
+        "minMs": 0.003,
+        "maxMs": 0.005,
+        "totalItemsMatched": 10000
+      },
+      "searchSkuExact": {
+        "trials": 30,
+        "medianMs": 0.7,
+        "p95Ms": 1.189,
+        "minMs": 0.539,
+        "maxMs": 1.268,
+        "totalItemsMatched": 1
+      },
+      "searchNameSubstring": {
+        "trials": 30,
+        "medianMs": 0.553,
+        "p95Ms": 0.809,
+        "minMs": 0.535,
+        "maxMs": 0.811,
+        "totalItemsMatched": 509
+      },
+      "filterCategoryAndStock": {
+        "trials": 30,
+        "medianMs": 0.055,
+        "p95Ms": 0.077,
+        "minMs": 0.051,
+        "maxMs": 0.079,
+        "totalItemsMatched": 328
+      },
+      "sortPriceAsc": {
+        "trials": 30,
+        "medianMs": 0,
+        "p95Ms": 0.001,
+        "minMs": 0,
+        "maxMs": 0.002,
+        "totalItemsMatched": 10000
+      }
+    },
+    {
+      "datasetSize": 25000,
+      "datasetInitMs": 103.823,
+      "defaultCreatedAtDesc": {
+        "trials": 30,
+        "medianMs": 0.001,
+        "p95Ms": 0.001,
+        "minMs": 0.001,
+        "maxMs": 0.003,
+        "totalItemsMatched": 25000
+      },
+      "searchSkuExact": {
+        "trials": 30,
+        "medianMs": 1.675,
+        "p95Ms": 2.601,
+        "minMs": 1.56,
+        "maxMs": 4.494,
+        "totalItemsMatched": 1
+      },
+      "searchNameSubstring": {
+        "trials": 30,
+        "medianMs": 1.66,
+        "p95Ms": 2.567,
+        "minMs": 1.571,
+        "maxMs": 3.879,
+        "totalItemsMatched": 1303
+      },
+      "filterCategoryAndStock": {
+        "trials": 30,
+        "medianMs": 0.185,
+        "p95Ms": 0.218,
+        "minMs": 0.167,
+        "maxMs": 0.276,
+        "totalItemsMatched": 787
+      },
+      "sortPriceAsc": {
+        "trials": 30,
+        "medianMs": 0,
+        "p95Ms": 0,
+        "minMs": 0,
+        "maxMs": 0.002,
+        "totalItemsMatched": 25000
+      }
+    },
+    {
+      "datasetSize": 50000,
+      "datasetInitMs": 156.56,
+      "defaultCreatedAtDesc": {
+        "trials": 30,
+        "medianMs": 0.001,
+        "p95Ms": 0.002,
+        "minMs": 0,
+        "maxMs": 0.005,
+        "totalItemsMatched": 50000
+      },
+      "searchSkuExact": {
+        "trials": 30,
+        "medianMs": 5.515,
+        "p95Ms": 8.446,
+        "minMs": 4.885,
+        "maxMs": 9.847,
+        "totalItemsMatched": 1
+      },
+      "searchNameSubstring": {
+        "trials": 30,
+        "medianMs": 6.282,
+        "p95Ms": 9.135,
+        "minMs": 4.818,
+        "maxMs": 10.568,
+        "totalItemsMatched": 2528
+      },
+      "filterCategoryAndStock": {
+        "trials": 30,
+        "medianMs": 0.401,
+        "p95Ms": 0.915,
+        "minMs": 0.383,
+        "maxMs": 1.305,
+        "totalItemsMatched": 1554
+      },
+      "sortPriceAsc": {
+        "trials": 30,
+        "medianMs": 0,
+        "p95Ms": 0,
+        "minMs": 0,
+        "maxMs": 0.002,
+        "totalItemsMatched": 50000
+      }
+    }
+  ]
+}
