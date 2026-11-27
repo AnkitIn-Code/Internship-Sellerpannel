@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse, delay } from 'msw';
 import { renderWithApp } from './testUtils';
+import { server } from './server';
 import { mockProductStore } from '@/mocks/store';
 
 describe('SellerPanel integration workflows', () => {
@@ -268,5 +270,69 @@ describe('SellerPanel integration workflows', () => {
     expect(
       screen.getByRole('button', { name: 'Expand sidebar' }),
     ).toBeInTheDocument();
+  });
+
+  it('debounces rapid search, resets pagination, combines with filters, and ignores stale responses', async () => {
+    const user = userEvent.setup();
+    const requestedSearches = [];
+
+    server.use(
+      http.get('/api/products', async ({ request }) => {
+        const url = new URL(request.url);
+        const search = url.searchParams.get('search') ?? '';
+        const category = url.searchParams.get('category') ?? '';
+        const page = Number(url.searchParams.get('page') ?? '1');
+        requestedSearches.push({ search, category, page });
+
+        // Simulate out-of-order slow response for an earlier query
+        if (search === 'ELC-00001') {
+          await delay(200);
+        }
+
+        const result = mockProductStore.listProducts({
+          search,
+          category,
+          page,
+          pageSize: 25,
+        });
+        return HttpResponse.json(result);
+      }),
+    );
+
+    renderWithApp(['/products?page=2']);
+    expect(await screen.findByText('35 products found')).toBeInTheDocument();
+
+    requestedSearches.length = 0;
+
+    const searchInput = screen.getByPlaceholderText('Search name or SKU...');
+    await user.type(searchInput, 'ELC-00001');
+    // Visible input updates immediately before debounce fires
+    expect(searchInput).toHaveValue('ELC-00001');
+
+    // Wait for debounced query to fire & resolve
+    expect(await screen.findByText('1 product found')).toBeInTheDocument();
+    expect(requestedSearches.length).toBe(1);
+    expect(requestedSearches[0]).toEqual({
+      search: 'ELC-00001',
+      category: '',
+      page: 1,
+    });
+
+    // Type a newer query right away; even if first query was slow, latest query wins
+    await user.clear(searchInput);
+    await user.type(searchInput, 'CLT-00002');
+    expect(await screen.findByText('CLT-00002')).toBeInTheDocument();
+    expect(screen.queryByText('ELC-00001')).not.toBeInTheDocument();
+
+    // Combine with category filter & clear search immediately via button
+    await user.selectOptions(
+      screen.getByLabelText('Filter by category'),
+      'Clothing',
+    );
+    expect(await screen.findByText('CLT-00002')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(searchInput).toHaveValue('');
+    expect(await screen.findByText('6 products found')).toBeInTheDocument();
   });
 });

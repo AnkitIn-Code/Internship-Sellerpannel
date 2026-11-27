@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -25,6 +25,7 @@ import {
   useInventorySummaryQuery,
   useProductsQuery,
 } from '@/features/products/hooks/useProducts';
+import { useDebounce, SEARCH_DEBOUNCE_MS } from '@/hooks/useDebounce';
 import { useToast } from '@/hooks/useToast';
 
 export function ProductsPage() {
@@ -44,6 +45,38 @@ export function ProductsPage() {
   } = useProductFilters();
 
   const summaryQuery = useInventorySummaryQuery();
+  const [searchInput, setSearchInput] = useState(filters.search);
+  const committedSearchRef = useRef(filters.search);
+  const debouncedSearch = useDebounce(searchInput, SEARCH_DEBOUNCE_MS);
+
+  // Sync external URL changes (e.g. browser Back/Forward or Reset) into the visible input.
+  useEffect(() => {
+    if (filters.search !== committedSearchRef.current) {
+      committedSearchRef.current = filters.search;
+      setSearchInput(filters.search);
+    }
+  }, [filters.search]);
+
+  // Apply debounced search query to URL state without blocking immediate typing.
+  useEffect(() => {
+    if (debouncedSearch !== committedSearchRef.current) {
+      committedSearchRef.current = debouncedSearch;
+      setSearch(debouncedSearch);
+    }
+  }, [debouncedSearch, setSearch]);
+
+  const handleClearSearch = useCallback(() => {
+    committedSearchRef.current = '';
+    setSearchInput('');
+    setSearch('');
+  }, [setSearch]);
+
+  const handleResetFilters = useCallback(() => {
+    committedSearchRef.current = '';
+    setSearchInput('');
+    resetFilters();
+  }, [resetFilters]);
+
   const { data, isLoading, isFetching, isError, error, refetch } =
     useProductsQuery(queryParams);
   const deleteMutation = useDeleteProductMutation();
@@ -230,19 +263,20 @@ export function ProductsPage() {
       ) : null}
 
       <ProductFilters
-        search={filters.search}
+        search={searchInput}
         category={filters.category}
         status={filters.status}
         stockStatus={filters.stockStatus}
         sortBy={filters.sortBy}
         sortOrder={filters.sortOrder}
-        hasActiveFilters={hasActiveFilters}
-        onSearchChange={setSearch}
+        hasActiveFilters={hasActiveFilters || Boolean(searchInput)}
+        onSearchChange={setSearchInput}
+        onClearSearch={handleClearSearch}
         onCategoryChange={setCategory}
         onStatusChange={setStatus}
         onStockStatusChange={setStockStatus}
         onSortChange={setSorting}
-        onReset={resetFilters}
+        onReset={handleResetFilters}
       />
 
       <BulkActionsToolbar
@@ -284,7 +318,7 @@ export function ProductsPage() {
           }
           action={
             hasActiveFilters ? (
-              <Button variant="secondary" size="sm" onClick={resetFilters}>
+              <Button variant="secondary" size="sm" onClick={handleResetFilters}>
                 Reset filters
               </Button>
             ) : (

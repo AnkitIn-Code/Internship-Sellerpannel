@@ -41,6 +41,7 @@ export function ProductFilters({
   sortOrder,
   hasActiveFilters,
   onSearchChange,
+  onClearSearch,
   onCategoryChange,
   onStatusChange,
   onStockStatusChange,
@@ -70,7 +71,7 @@ export function ProductFilters({
             {search ? (
               <button
                 type="button"
-                onClick={() => onSearchChange('')}
+                onClick={() => (onClearSearch ? onClearSearch() : onSearchChange(''))}
                 aria-label="Clear search"
                 className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-[var(--sp-text-secondary)] hover:text-[var(--sp-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-accent)]"
               >

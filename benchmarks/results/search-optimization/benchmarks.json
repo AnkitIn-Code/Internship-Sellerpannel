@@ -1,0 +1,103 @@
+{
+  "metadata": {
+    "stage": "search-optimization",
+    "gitCommit": "b82ebb4",
+    "timestamp": "2026-11-27T20:03:58.549Z",
+    "os": "Linux 7.0.0-43-generic (x64)",
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
+    "cpuCores": 4,
+    "totalMemoryGB": 6.75,
+    "nodeVersion": "v24.22.0",
+    "browserVersion": "Chromium 159.0.8154.6",
+    "viewport": "1440x900",
+    "simulatedMswLatencyMs": 60,
+    "seed": 42026,
+    "trialsPerLatencyBenchmark": 20,
+    "warmupRuns": 3
+  },
+  "benchmarks": {
+    "searchEfficiency": {
+      "datasetSize": 1000,
+      "rapidTyping": {
+        "keystrokeDelayMs": 40,
+        "queryPattern": "9-character unique SKUs (uncached)",
+        "allTrialsCorrect": true,
+        "requestsInitiated": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCompleted": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCancelled": {
+          "trials": 20,
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "firstKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 1282.69,
+          "p95Ms": 1298.47,
+          "minMs": 1238.15,
+          "maxMs": 1323.84
+        },
+        "lastKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 819.24,
+          "p95Ms": 833.67,
+          "minMs": 800.37,
+          "maxMs": 837.91
+        }
+      },
+      "realisticTyping": {
+        "keystrokeDelayMs": 150,
+        "queryPattern": "9-character unique SKUs (uncached)",
+        "allTrialsCorrect": true,
+        "requestsInitiated": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCompleted": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCancelled": {
+          "trials": 20,
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "firstKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 1759,
+          "p95Ms": 1777.33,
+          "minMs": 1637.19,
+          "maxMs": 1781.74
+        },
+        "lastKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 311.08,
+          "p95Ms": 320.06,
+          "minMs": 206.38,
+          "maxMs": 329.13
+        }
+      }
+    }
+  }
+}
