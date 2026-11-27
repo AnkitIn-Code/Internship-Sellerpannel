@@ -4,8 +4,14 @@ import {
   StoreConflictError,
   StoreNotFoundError,
 } from './store';
-import { productFormSchema } from '@/features/products/schemas/productSchema';
 import { PUBLICATION_STATUSES } from '@/features/products/types/product';
+
+async function getProductFormSchema() {
+  const { productFormSchema } = await import(
+    '@/features/products/schemas/productSchema'
+  );
+  return productFormSchema;
+}
 
 async function applySimulatedControls(request) {
   const headerDelay = request.headers.get('x-mock-delay');
@@ -107,6 +113,7 @@ export const handlers = [
     }
 
     const rawBody = await request.json().catch(() => null);
+    const productFormSchema = await getProductFormSchema();
     const parsed = productFormSchema.safeParse(rawBody);
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
@@ -175,6 +182,7 @@ export const handlers = [
     }
 
     const rawBody = await request.json().catch(() => null);
+    const productFormSchema = await getProductFormSchema();
     const parsed = productFormSchema.safeParse(rawBody);
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];

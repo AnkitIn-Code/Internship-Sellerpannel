@@ -47,8 +47,16 @@ export function ProductRowActions({ product, onRequestDelete }) {
       }
     };
 
-    const handleViewportChange = () => {
-      setOpen(false);
+    const handleViewportChange = (event) => {
+      if (
+        event.type === 'resize' ||
+        event.target === document ||
+        event.target === window ||
+        (event.target instanceof Node &&
+          event.target.contains(triggerRef.current))
+      ) {
+        setOpen(false);
+      }
     };
 
     document.addEventListener('mousedown', handlePointerDown);

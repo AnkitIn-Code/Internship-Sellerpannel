@@ -1,0 +1,4 @@
+benchmark,workload,metric,value,unit
+bundle,initial_products_route,jsRawBytes,710130,bytes
+bundle,initial_products_route,jsGzipBytes,224081,bytes
+bundle,initial_products_route,totalAssetBytes,744153,bytes

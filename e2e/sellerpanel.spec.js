@@ -92,6 +92,8 @@ test.describe('SellerPanel End-to-End Workflows', () => {
 
     // Return to Products and delete
     await page.getByRole('link', { name: 'Products', exact: true }).click();
+    await expect(page).toHaveURL(/\/products$/);
+    await waitForMockApiReady(page);
     await page
       .getByRole('button', { name: 'Actions for MacOS Mechanical Keyboard' })
       .click();
@@ -136,6 +138,37 @@ test.describe('SellerPanel End-to-End Workflows', () => {
     await page.getByPlaceholder('Search name or SKU...').fill('ELC-00001');
     await expect(page.getByText('1 product found')).toBeVisible();
     await expect(page.getByText('ELC-00001')).toBeVisible();
+  });
+
+  test('supports direct navigation, refresh, and back/forward across lazy-loaded routes', async ({
+    page,
+  }) => {
+    await page.goto('/products/new');
+    await waitForMockApiReady(page);
+    await expect(
+      page.getByRole('heading', { name: 'Create Product' }),
+    ).toBeVisible();
+
+    await page.reload();
+    await waitForMockApiReady(page);
+    await expect(
+      page.getByRole('heading', { name: 'Create Product' }),
+    ).toBeVisible();
+
+    await page.getByRole('link', { name: 'Overview' }).click();
+    await expect(
+      page.getByRole('heading', { name: 'Catalog Overview' }),
+    ).toBeVisible();
+
+    await page.goBack();
+    await expect(
+      page.getByRole('heading', { name: 'Create Product' }),
+    ).toBeVisible();
+
+    await page.goForward();
+    await expect(
+      page.getByRole('heading', { name: 'Catalog Overview' }),
+    ).toBeVisible();
   });
 
   test('verifies responsive layouts without horizontal page overflow and captures screenshots', async ({

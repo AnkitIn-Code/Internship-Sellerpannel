@@ -1,4 +1,3 @@
-import { Faker, en } from '@faker-js/faker';
 import { PRODUCT_CATEGORIES } from '@/features/products/types/product';
 
 export const DEFAULT_DATASET_SEED = 42026;
@@ -23,8 +22,91 @@ const CATEGORY_PLACEHOLDER_PATH = {
   Accessories: '/placeholders/accessories.svg',
 };
 
+const COMMERCE_ADJECTIVES = [
+  'Ergonomic',
+  'Sleek',
+  'Handcrafted',
+  'Rustic',
+  'Refined',
+  'Practical',
+  'Intelligent',
+  'Gorgeous',
+  'Licensed',
+  'Tasty',
+  'Modern',
+  'Durable',
+  'Compact',
+  'Lightweight',
+  'Essential',
+  'Classic',
+  'Generic',
+  'Bespoke',
+  'Electronic',
+  'Awesome',
+];
+
+const COMMERCE_MATERIALS = [
+  'Steel',
+  'Wooden',
+  'Concrete',
+  'Plastic',
+  'Cotton',
+  'Granite',
+  'Rubber',
+  'Metal',
+  'Soft',
+  'Fresh',
+  'Frozen',
+  'Bronze',
+  'Ceramic',
+  'Bamboo',
+  'Aluminum',
+  'Carbon',
+];
+
+const COMMERCE_PRODUCTS = [
+  'Keyboard',
+  'Chair',
+  'Desk',
+  'Lamp',
+  'Backpack',
+  'Bottle',
+  'Watch',
+  'Headphones',
+  'Jacket',
+  'Shoes',
+  'Notebook',
+  'Mug',
+  'Monitor',
+  'Mouse',
+  'Table',
+  'Towel',
+  'Speaker',
+  'Wallet',
+  'Gloves',
+  'Stand',
+];
+
 const REFERENCE_TIMESTAMP_MS = new Date('2026-11-01T12:00:00.000Z').getTime();
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Lightweight deterministic 32-bit PRNG (Mulberry32) replacing the full
+ * @faker-js/faker English dictionary bundle in browser runtime builds.
+ */
+function createSeededRng(seed) {
+  let state = seed >>> 0;
+  return function nextFloat() {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randomInt(rng, min, max) {
+  return min + Math.floor(rng() * (max - min + 1));
+}
 
 export function getPlaceholderImageForCategory(category) {
   return CATEGORY_PLACEHOLDER_PATH[category];
@@ -34,9 +116,7 @@ export function generateSyntheticProducts(
   count = DEFAULT_DATASET_SIZE,
   seed = DEFAULT_DATASET_SEED,
 ) {
-  const faker = new Faker({ locale: [en] });
-  faker.seed(seed);
-
+  const rng = createSeededRng(seed);
   const products = new Array(count);
 
   for (let i = 0; i < count; i += 1) {
@@ -45,23 +125,22 @@ export function generateSyntheticProducts(
     const sku = `${CATEGORY_SKU_PREFIX[category]}-${skuNumber}`;
     const id = `prod-${skuNumber}`;
 
-    const stockBucket = faker.number.int({ min: 1, max: 100 });
+    const stockBucket = randomInt(rng, 1, 100);
     let stock;
     if (stockBucket <= 10) {
       stock = 0;
     } else if (stockBucket <= 28) {
-      stock = faker.number.int({ min: 1, max: 10 });
+      stock = randomInt(rng, 1, 10);
     } else {
-      stock = faker.number.int({ min: 11, max: 250 });
+      stock = randomInt(rng, 11, 250);
     }
 
-    const status =
-      faker.number.int({ min: 1, max: 100 }) <= 75 ? 'Active' : 'Draft';
+    const status = randomInt(rng, 1, 100) <= 75 ? 'Active' : 'Draft';
+    const priceCents = randomInt(rng, 800, 49999);
+    const price = Number((priceCents / 100).toFixed(2));
 
-    const price = Number(faker.commerce.price({ min: 8, max: 499, dec: 2 }));
-
-    const createdDaysAgo = faker.number.int({ min: 1, max: 365 });
-    const updatedOffsetDays = faker.number.int({ min: 0, max: createdDaysAgo });
+    const createdDaysAgo = randomInt(rng, 1, 365);
+    const updatedOffsetDays = randomInt(rng, 0, createdDaysAgo);
     const createdAt = new Date(
       REFERENCE_TIMESTAMP_MS - createdDaysAgo * DAY_MS,
     ).toISOString();
@@ -69,11 +148,13 @@ export function generateSyntheticProducts(
       REFERENCE_TIMESTAMP_MS - updatedOffsetDays * DAY_MS,
     ).toISOString();
 
-    const baseName = faker.commerce.productName();
+    const adj = COMMERCE_ADJECTIVES[randomInt(rng, 0, COMMERCE_ADJECTIVES.length - 1)];
+    const mat = COMMERCE_MATERIALS[randomInt(rng, 0, COMMERCE_MATERIALS.length - 1)];
+    const noun = COMMERCE_PRODUCTS[randomInt(rng, 0, COMMERCE_PRODUCTS.length - 1)];
 
     products[i] = {
       id,
-      name: baseName,
+      name: `${adj} ${mat} ${noun}`,
       sku,
       category,
       price,

@@ -1,0 +1,199 @@
+{
+  "metadata": {
+    "stage": "bundle-optimization",
+    "gitCommit": "1995b28",
+    "timestamp": "2026-11-27T20:13:29.155Z",
+    "os": "Linux 7.0.0-43-generic (x64)",
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
+    "cpuCores": 4,
+    "totalMemoryGB": 6.75,
+    "nodeVersion": "v24.22.0",
+    "browserVersion": "Chromium 159.0.8154.6",
+    "viewport": "1440x900",
+    "simulatedMswLatencyMs": 60,
+    "seed": 42026,
+    "trialsPerLatencyBenchmark": 20,
+    "warmupRuns": 3
+  },
+  "benchmarks": {
+    "bundle": {
+      "distJsAssets": [
+        {
+          "file": "assets/CreateProductPage-B5ff2p5H.js",
+          "rawBytes": 1497,
+          "gzipBytes": 797
+        },
+        {
+          "file": "assets/DashboardPage-D-dfI-mO.js",
+          "rawBytes": 5685,
+          "gzipBytes": 1793
+        },
+        {
+          "file": "assets/EditProductPage--hmNpVeR.js",
+          "rawBytes": 2561,
+          "gzipBytes": 1109
+        },
+        {
+          "file": "assets/ProductForm-Bf608tkc.js",
+          "rawBytes": 49669,
+          "gzipBytes": 17705
+        },
+        {
+          "file": "assets/browser-bboUO5AC.js",
+          "rawBytes": 307150,
+          "gzipBytes": 101292
+        },
+        {
+          "file": "assets/index-Creqahvg.js",
+          "rawBytes": 402980,
+          "gzipBytes": 122789
+        },
+        {
+          "file": "assets/productSchema-DzSEKpH-.js",
+          "rawBytes": 54292,
+          "gzipBytes": 12687
+        }
+      ],
+      "totalDistRawBytes": 823834,
+      "totalDistGzipBytes": 258172,
+      "initialProductsRouteJsChunks": [
+        {
+          "pathname": "/assets/index-Creqahvg.js",
+          "resourceType": "script",
+          "rawBytes": 402980,
+          "gzipBytes": 122789
+        },
+        {
+          "pathname": "/assets/browser-bboUO5AC.js",
+          "resourceType": "script",
+          "rawBytes": 307150,
+          "gzipBytes": 101292
+        }
+      ],
+      "initialProductsRouteJsChunkCount": 2,
+      "initialProductsRouteJsRawBytes": 710130,
+      "initialProductsRouteJsGzipBytes": 224081,
+      "initialAllAssets": [
+        {
+          "pathname": "/products",
+          "resourceType": "document",
+          "rawBytes": 478,
+          "gzipBytes": 327
+        },
+        {
+          "pathname": "/assets/index-ke7Qs85K.css",
+          "resourceType": "stylesheet",
+          "rawBytes": 31386,
+          "gzipBytes": 6322
+        },
+        {
+          "pathname": "/assets/index-Creqahvg.js",
+          "resourceType": "script",
+          "rawBytes": 402980,
+          "gzipBytes": 122789
+        },
+        {
+          "pathname": "/assets/browser-bboUO5AC.js",
+          "resourceType": "script",
+          "rawBytes": 307150,
+          "gzipBytes": 101292
+        },
+        {
+          "pathname": "/placeholders/electronics.svg",
+          "resourceType": "image",
+          "rawBytes": 340,
+          "gzipBytes": 218
+        },
+        {
+          "pathname": "/placeholders/books.svg",
+          "resourceType": "image",
+          "rawBytes": 434,
+          "gzipBytes": 249
+        },
+        {
+          "pathname": "/placeholders/clothing.svg",
+          "resourceType": "image",
+          "rawBytes": 347,
+          "gzipBytes": 247
+        },
+        {
+          "pathname": "/placeholders/home-and-kitchen.svg",
+          "resourceType": "image",
+          "rawBytes": 344,
+          "gzipBytes": 230
+        },
+        {
+          "pathname": "/placeholders/accessories.svg",
+          "resourceType": "image",
+          "rawBytes": 358,
+          "gzipBytes": 227
+        },
+        {
+          "pathname": "/placeholders/sports.svg",
+          "resourceType": "image",
+          "rawBytes": 336,
+          "gzipBytes": 219
+        },
+        {
+          "pathname": "/assets/DashboardPage-D-dfI-mO.js",
+          "resourceType": "script",
+          "rawBytes": 5685,
+          "gzipBytes": 1793
+        },
+        {
+          "pathname": "/assets/CreateProductPage-B5ff2p5H.js",
+          "resourceType": "script",
+          "rawBytes": 1497,
+          "gzipBytes": 797
+        },
+        {
+          "pathname": "/assets/productSchema-DzSEKpH-.js",
+          "resourceType": "script",
+          "rawBytes": 54292,
+          "gzipBytes": 12687
+        },
+        {
+          "pathname": "/assets/ProductForm-Bf608tkc.js",
+          "resourceType": "script",
+          "rawBytes": 49669,
+          "gzipBytes": 17705
+        }
+      ],
+      "totalInitialAssetBytes": 744153,
+      "totalInitialAssetGzipBytes": 232120,
+      "initialTableAvailableMs": 883.87,
+      "routeNavTimings": {
+        "dashboardMs": 823.85,
+        "dashboardNewJsChunks": [
+          {
+            "pathname": "/assets/DashboardPage-D-dfI-mO.js",
+            "resourceType": "script",
+            "rawBytes": 5685,
+            "gzipBytes": 1793
+          }
+        ],
+        "createProductMs": 843.24,
+        "createProductNewJsChunks": [
+          {
+            "pathname": "/assets/CreateProductPage-B5ff2p5H.js",
+            "resourceType": "script",
+            "rawBytes": 1497,
+            "gzipBytes": 797
+          },
+          {
+            "pathname": "/assets/productSchema-DzSEKpH-.js",
+            "resourceType": "script",
+            "rawBytes": 54292,
+            "gzipBytes": 12687
+          },
+          {
+            "pathname": "/assets/ProductForm-Bf608tkc.js",
+            "resourceType": "script",
+            "rawBytes": 49669,
+            "gzipBytes": 17705
+          }
+        ]
+      }
+    }
+  }
+}

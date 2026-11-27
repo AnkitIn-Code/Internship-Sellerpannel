@@ -122,7 +122,7 @@ describe('SellerPanel integration workflows', () => {
       await screen.findByRole('heading', { name: 'Edit Product' }),
     ).toBeInTheDocument();
 
-    const nameField = screen.getByLabelText(/Product name/i);
+    const nameField = await screen.findByLabelText(/Product name/i);
     await user.clear(nameField);
     await user.type(nameField, 'Studio Monitor Stand Pro');
     await user.click(screen.getByRole('button', { name: 'Save Product' }));
