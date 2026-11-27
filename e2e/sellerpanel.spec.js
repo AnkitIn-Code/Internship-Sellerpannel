@@ -138,6 +138,16 @@ test.describe('SellerPanel End-to-End Workflows', () => {
     await page.getByPlaceholder('Search name or SKU...').fill('ELC-00001');
     await expect(page.getByText('1 product found')).toBeVisible();
     await expect(page.getByText('ELC-00001')).toBeVisible();
+
+    // Verify URL sync preserves search query across route navigation & browser Back
+    await page.getByRole('link', { name: 'Overview' }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/products\?search=ELC-00001/);
+    await expect(page.getByPlaceholder('Search name or SKU...')).toHaveValue(
+      'ELC-00001',
+    );
+    await expect(page.getByText('1 product found')).toBeVisible();
   });
 
   test('supports direct navigation, refresh, and back/forward across lazy-loaded routes', async ({

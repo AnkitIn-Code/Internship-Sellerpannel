@@ -1,0 +1,122 @@
+{
+  "metadata": {
+    "stage": "data-processing-optimization",
+    "gitCommit": "4204eb1",
+    "timestamp": "2026-11-27T20:21:13.709Z",
+    "os": "Linux 7.0.0-43-generic (x64)",
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
+    "cpuCores": 4,
+    "totalMemoryGB": 6.75,
+    "nodeVersion": "v24.22.0",
+    "browserVersion": "Chromium 159.0.8154.6",
+    "viewport": "1440x900",
+    "simulatedMswLatencyMs": 60,
+    "seed": 42026,
+    "trialsPerLatencyBenchmark": 20,
+    "warmupRuns": 3
+  },
+  "benchmarks": {
+    "scalability": [
+      {
+        "datasetSize": 1000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 895.97,
+        "expectedElectronicsCount": 167,
+        "filteredSummaryText": "167 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 15.35,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 10000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 967.61,
+        "expectedElectronicsCount": 1667,
+        "filteredSummaryText": "1,667 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 18.41,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 25000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 952.07,
+        "expectedElectronicsCount": 4167,
+        "filteredSummaryText": "4,167 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 26.32,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 50000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 1079.06,
+        "expectedElectronicsCount": 8334,
+        "filteredSummaryText": "8,334 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 42.63,
+        "browserErrorCount": 0,
+        "errors": []
+      }
+    ],
+    "tableRendering": [
+      {
+        "datasetSize": 1000,
+        "pageSize": 25,
+        "initialLoadMs": 835.33,
+        "mountedRows": 25,
+        "totalDomNodes": 937,
+        "paginationLatency": {
+          "trials": 20,
+          "medianMs": 79.18,
+          "p95Ms": 109.4,
+          "minMs": 60.86,
+          "maxMs": 151.06
+        }
+      },
+      {
+        "datasetSize": 1000,
+        "pageSize": 100,
+        "initialLoadMs": 898.38,
+        "mountedRows": 100,
+        "totalDomNodes": 3037,
+        "paginationLatency": {
+          "trials": 20,
+          "medianMs": 85.14,
+          "p95Ms": 171.12,
+          "minMs": 68.58,
+          "maxMs": 205.67
+        }
+      },
+      {
+        "datasetSize": 50000,
+        "pageSize": 25,
+        "initialLoadMs": 1060.5,
+        "mountedRows": 25,
+        "totalDomNodes": 937,
+        "paginationLatency": {
+          "trials": 20,
+          "medianMs": 72.6,
+          "p95Ms": 87.87,
+          "minMs": 58.81,
+          "maxMs": 129.99
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+benchmark,workload,metric,value,unit
+scalability,1000_products,initToTableVisibleMs,895.97,ms
+scalability,10000_products,initToTableVisibleMs,967.61,ms
+scalability,25000_products,initToTableVisibleMs,952.07,ms
+scalability,50000_products,initToTableVisibleMs,1079.06,ms
+tableRendering,1000_pageSize_25,paginationMedianMs,79.18,ms
+tableRendering,1000_pageSize_25,paginationP95Ms,109.4,ms
+tableRendering,1000_pageSize_100,paginationMedianMs,85.14,ms
+tableRendering,1000_pageSize_100,paginationP95Ms,171.12,ms
+tableRendering,50000_pageSize_25,paginationMedianMs,72.6,ms
+tableRendering,50000_pageSize_25,paginationP95Ms,87.87,ms

@@ -25,6 +25,15 @@ export class StoreNotFoundError extends Error {
 class MockProductStore {
   constructor() {
     this.products = [];
+    this.nameLower = [];
+    this.skuLower = [];
+    this.createdAtMs = [];
+    this.stockAvailability = [];
+    this.seq = [];
+    this.byId = new Map();
+    this.skuToId = new Map();
+    this.sortedCache = new Map();
+    this.summaryCache = null;
     this.nextSequence = 1;
     this.latencyMs = 60;
     this.simulatedError = null;
@@ -40,11 +49,85 @@ class MockProductStore {
     }
   }
 
+  invalidateDerivedCaches({ keepSortCache = false } = {}) {
+    if (!keepSortCache) {
+      this.sortedCache.clear();
+    }
+    this.summaryCache = null;
+  }
+
+  getSortedIndices(sortBy, sortOrder) {
+    const key = `${sortBy}:${sortOrder}`;
+    let sorted = this.sortedCache.get(key);
+    if (!sorted) {
+      const n = this.products.length;
+      const direction = sortOrder === 'asc' ? 1 : -1;
+      const products = this.products;
+      const createdAtMs = this.createdAtMs;
+      const seq = this.seq;
+
+      sorted = new Int32Array(n);
+      for (let i = 0; i < n; i += 1) {
+        sorted[i] = i;
+      }
+
+      if (sortBy === 'name') {
+        sorted.sort((ia, ib) => {
+          const nameA = products[ia].name;
+          const nameB = products[ib].name;
+          if (nameA === nameB) return 0;
+          return (nameA < nameB ? -1 : 1) * direction;
+        });
+      } else if (sortBy === 'price') {
+        sorted.sort(
+          (ia, ib) => (products[ia].price - products[ib].price) * direction,
+        );
+      } else if (sortBy === 'stock') {
+        sorted.sort(
+          (ia, ib) => (products[ia].stock - products[ib].stock) * direction,
+        );
+      } else {
+        sorted.sort((ia, ib) => {
+          const diff = (createdAtMs[ia] - createdAtMs[ib]) * direction;
+          if (diff !== 0) return diff;
+          return (seq[ia] - seq[ib]) * direction;
+        });
+      }
+
+      this.sortedCache.set(key, sorted);
+    }
+    return sorted;
+  }
+
   reset(options) {
     const count = options?.count ?? resolveConfiguredDatasetSize();
     const seed = options?.seed ?? DEFAULT_DATASET_SEED;
-    this.products = generateSyntheticProducts(count, seed);
-    this.nextSequence = this.products.length + 1;
+    const rawProducts = generateSyntheticProducts(count, seed);
+    const len = rawProducts.length;
+
+    this.products = rawProducts;
+    this.nameLower = new Array(len);
+    this.skuLower = new Array(len);
+    this.createdAtMs = new Array(len);
+    this.stockAvailability = new Array(len);
+    this.seq = new Array(len);
+    this.byId.clear();
+    this.skuToId.clear();
+    this.invalidateDerivedCaches();
+
+    for (let i = 0; i < len; i += 1) {
+      const p = rawProducts[i];
+      const skuL = p.sku.toLowerCase();
+      this.nameLower[i] = p.name.toLowerCase();
+      this.skuLower[i] = skuL;
+      this.createdAtMs[i] = Date.parse(p.createdAt) || 0;
+      this.stockAvailability[i] = getStockAvailability(p.stock);
+      this.seq[i] = i + 1;
+      this.byId.set(p.id, i);
+      this.skuToId.set(skuL, p.id);
+    }
+
+    this.nextSequence = len + 1;
     this.latencyMs =
       options?.latencyMs ?? (import.meta.env.MODE === 'test' ? 0 : 60);
     this.simulatedError = null;
@@ -79,49 +162,64 @@ class MockProductStore {
     const pageSize =
       params.pageSize === 50 || params.pageSize === 100 ? params.pageSize : 25;
 
-    const filtered = this.products.filter((product) => {
-      if (search) {
-        const matchesSearch =
-          product.name.toLowerCase().includes(search) ||
-          product.sku.toLowerCase().includes(search);
-        if (!matchesSearch) {
-          return false;
+    const orderedIndices = this.getSortedIndices(sortBy, sortOrder);
+    const hasFilter = Boolean(search || category || status || stockStatus);
+
+    let totalItems;
+    let totalPages;
+    let safePage;
+    let data;
+
+    if (!hasFilter) {
+      totalItems = orderedIndices.length;
+      totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const requestedPage = params.page ?? 1;
+      safePage = Math.min(Math.max(1, requestedPage), totalPages);
+      const startIndex = (safePage - 1) * pageSize;
+      const sliceEnd = Math.min(startIndex + pageSize, totalItems);
+      data = new Array(Math.max(0, sliceEnd - startIndex));
+      for (let i = startIndex; i < sliceEnd; i += 1) {
+        data[i - startIndex] = this.products[orderedIndices[i]];
+      }
+    } else {
+      const matched = [];
+      const products = this.products;
+      const skuLower = this.skuLower;
+      const nameLower = this.nameLower;
+      const stockAvail = this.stockAvailability;
+
+      for (let i = 0; i < orderedIndices.length; i += 1) {
+        const idx = orderedIndices[i];
+        if (stockStatus && stockAvail[idx] !== stockStatus) {
+          continue;
         }
+        const product = products[idx];
+        if (category && product.category !== category) {
+          continue;
+        }
+        if (status && product.status !== status) {
+          continue;
+        }
+        if (
+          search &&
+          !skuLower[idx].includes(search) &&
+          !nameLower[idx].includes(search)
+        ) {
+          continue;
+        }
+        matched.push(product);
       }
-      if (category && product.category !== category) {
-        return false;
-      }
-      if (status && product.status !== status) {
-        return false;
-      }
-      if (stockStatus && getStockAvailability(product.stock) !== stockStatus) {
-        return false;
-      }
-      return true;
-    });
 
-    const direction = sortOrder === 'asc' ? 1 : -1;
-    filtered.sort((a, b) => {
-      switch (sortBy) {
-        case 'name':
-          return a.name.localeCompare(b.name) * direction;
-        case 'price':
-          return (a.price - b.price) * direction;
-        case 'stock':
-          return (a.stock - b.stock) * direction;
-        case 'createdAt':
-          return a.createdAt.localeCompare(b.createdAt) * direction;
-      }
-    });
-
-    const totalItems = filtered.length;
-    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-    const requestedPage = params.page ?? 1;
-    const safePage = Math.min(Math.max(1, requestedPage), totalPages);
-    const startIndex = (safePage - 1) * pageSize;
+      totalItems = matched.length;
+      totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const requestedPage = params.page ?? 1;
+      safePage = Math.min(Math.max(1, requestedPage), totalPages);
+      const startIndex = (safePage - 1) * pageSize;
+      data = matched.slice(startIndex, startIndex + pageSize);
+    }
 
     return {
-      data: filtered.slice(startIndex, startIndex + pageSize),
+      data,
       meta: {
         page: safePage,
         pageSize,
@@ -133,27 +231,26 @@ class MockProductStore {
 
   getProductById(id) {
     this.ensureInitialized();
-    const found = this.products.find((product) => product.id === id);
-    if (!found) {
+    const index = this.byId.get(id);
+    if (index === undefined) {
       throw new StoreNotFoundError(`Product with ID "${id}" was not found.`);
     }
-    return found;
+    return this.products[index];
   }
 
   createProduct(input) {
     this.ensureInitialized();
     const normalizedSku = input.sku.trim();
-    const duplicate = this.products.some(
-      (product) => product.sku.toLowerCase() === normalizedSku.toLowerCase(),
-    );
-    if (duplicate) {
+    const skuLower = normalizedSku.toLowerCase();
+    if (this.skuToId.has(skuLower)) {
       throw new StoreConflictError(
         `A product with SKU "${normalizedSku}" already exists.`,
       );
     }
 
     const now = new Date().toISOString();
-    const id = `prod-${String(this.nextSequence).padStart(5, '0')}`;
+    const seq = this.nextSequence;
+    const id = `prod-${String(seq).padStart(5, '0')}`;
     this.nextSequence += 1;
 
     const created = {
@@ -169,24 +266,31 @@ class MockProductStore {
       updatedAt: now,
     };
 
-    this.products.unshift(created);
+    const newIndex = this.products.length;
+    this.products.push(created);
+    this.nameLower.push(created.name.toLowerCase());
+    this.skuLower.push(skuLower);
+    this.createdAtMs.push(Date.parse(now) || 0);
+    this.stockAvailability.push(getStockAvailability(created.stock));
+    this.seq.push(seq);
+    this.byId.set(created.id, newIndex);
+    this.skuToId.set(skuLower, created.id);
+    this.invalidateDerivedCaches();
+
     return created;
   }
 
   updateProduct(id, input) {
     this.ensureInitialized();
-    const index = this.products.findIndex((product) => product.id === id);
-    if (index === -1) {
+    const index = this.byId.get(id);
+    if (index === undefined) {
       throw new StoreNotFoundError(`Product with ID "${id}" was not found.`);
     }
 
     const normalizedSku = input.sku.trim();
-    const duplicate = this.products.some(
-      (product) =>
-        product.id !== id &&
-        product.sku.toLowerCase() === normalizedSku.toLowerCase(),
-    );
-    if (duplicate) {
+    const skuLower = normalizedSku.toLowerCase();
+    const existingOwner = this.skuToId.get(skuLower);
+    if (existingOwner !== undefined && existingOwner !== id) {
       throw new StoreConflictError(
         `A product with SKU "${normalizedSku}" already exists.`,
       );
@@ -205,35 +309,77 @@ class MockProductStore {
       updatedAt: new Date().toISOString(),
     };
 
+    const previousSkuLower = this.skuLower[index];
+    if (previousSkuLower !== skuLower) {
+      this.skuToId.delete(previousSkuLower);
+      this.skuToId.set(skuLower, id);
+    }
+
     this.products[index] = updated;
+    this.nameLower[index] = updated.name.toLowerCase();
+    this.skuLower[index] = skuLower;
+    this.stockAvailability[index] = getStockAvailability(updated.stock);
+    this.invalidateDerivedCaches();
     return updated;
   }
 
   deleteProduct(id) {
     this.ensureInitialized();
-    const index = this.products.findIndex((product) => product.id === id);
-    if (index === -1) {
+    const index = this.byId.get(id);
+    if (index === undefined) {
       throw new StoreNotFoundError(`Product with ID "${id}" was not found.`);
     }
-    this.products.splice(index, 1);
+
+    this.skuToId.delete(this.skuLower[index]);
+    this.byId.delete(id);
+
+    const lastIndex = this.products.length - 1;
+    if (index !== lastIndex) {
+      const movedProduct = this.products[lastIndex];
+      this.products[index] = movedProduct;
+      this.nameLower[index] = this.nameLower[lastIndex];
+      this.skuLower[index] = this.skuLower[lastIndex];
+      this.createdAtMs[index] = this.createdAtMs[lastIndex];
+      this.stockAvailability[index] = this.stockAvailability[lastIndex];
+      this.seq[index] = this.seq[lastIndex];
+      this.byId.set(movedProduct.id, index);
+    }
+
+    this.products.pop();
+    this.nameLower.pop();
+    this.skuLower.pop();
+    this.createdAtMs.pop();
+    this.stockAvailability.pop();
+    this.seq.pop();
+    this.invalidateDerivedCaches();
   }
 
   bulkUpdateStatus(ids, status) {
     this.ensureInitialized();
-    const idSet = new Set(ids);
     const updatedIds = [];
     const now = new Date().toISOString();
+    const seen = new Set();
 
-    for (let i = 0; i < this.products.length; i += 1) {
-      const product = this.products[i];
-      if (idSet.has(product.id)) {
-        this.products[i] = {
-          ...product,
+    for (let i = 0; i < ids.length; i += 1) {
+      const id = ids[i];
+      if (seen.has(id)) continue;
+      seen.add(id);
+
+      const index = this.byId.get(id);
+      if (index !== undefined) {
+        const current = this.products[index];
+        this.products[index] = {
+          ...current,
           status,
           updatedAt: now,
         };
-        updatedIds.push(product.id);
+        updatedIds.push(id);
       }
+    }
+
+    if (updatedIds.length > 0) {
+      // Status updates do not affect name, price, stock, or createdAt sort order.
+      this.invalidateDerivedCaches({ keepSortCache: true });
     }
 
     return {
@@ -245,6 +391,10 @@ class MockProductStore {
 
   getInventorySummary() {
     this.ensureInitialized();
+    if (this.summaryCache) {
+      return this.summaryCache;
+    }
+
     let activeProducts = 0;
     let lowStockProducts = 0;
     let outOfStockProducts = 0;
@@ -255,10 +405,10 @@ class MockProductStore {
       if (product.status === 'Active') {
         activeProducts += 1;
       }
-      const availability = getStockAvailability(product.stock);
-      if (availability === 'out_of_stock') {
+      const stockState = this.stockAvailability[i];
+      if (stockState === 'out_of_stock') {
         outOfStockProducts += 1;
-      } else if (availability === 'low_stock') {
+      } else if (stockState === 'low_stock') {
         lowStockProducts += 1;
         lowStockPool.push(product);
       }
@@ -268,16 +418,17 @@ class MockProductStore {
       if (a.stock !== b.stock) {
         return a.stock - b.stock;
       }
-      return b.updatedAt.localeCompare(a.updatedAt);
+      return a.updatedAt > b.updatedAt ? -1 : a.updatedAt < b.updatedAt ? 1 : 0;
     });
 
-    return {
+    this.summaryCache = {
       totalProducts: this.products.length,
       activeProducts,
       lowStockProducts,
       outOfStockProducts,
       lowStockItems: lowStockPool.slice(0, 10),
     };
+    return this.summaryCache;
   }
 }
 

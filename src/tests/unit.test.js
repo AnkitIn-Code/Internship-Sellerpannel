@@ -140,4 +140,71 @@ describe('synthetic dataset & mock store', () => {
       untouchedStatusBefore,
     );
   });
+
+  it('keeps O(1) indexes and sorted cache consistent across create, update, delete, and bulk mutations', () => {
+    mockProductStore.reset({ count: 10, seed: 42026, latencyMs: 0 });
+    // Warm sorted cache
+    const initialList = mockProductStore.listProducts({
+      sortBy: 'price',
+      sortOrder: 'asc',
+      page: 1,
+      pageSize: 25,
+    });
+    expect(initialList.meta.totalItems).toBe(10);
+
+    // Create a low-price product and verify it moves to top of price:asc
+    const created = mockProductStore.createProduct({
+      name: 'Budget Adapter',
+      sku: 'ACC-BUDGET-1',
+      category: 'Accessories',
+      price: 1.5,
+      stock: 3,
+      status: 'Active',
+      imageUrl: null,
+    });
+
+    const afterCreate = mockProductStore.listProducts({
+      sortBy: 'price',
+      sortOrder: 'asc',
+      page: 1,
+      pageSize: 25,
+    });
+    expect(afterCreate.meta.totalItems).toBe(11);
+    expect(afterCreate.data[0].id).toBe(created.id);
+
+    // Update name, SKU, and stock availability; verify search & summary update
+    mockProductStore.updateProduct(created.id, {
+      name: 'Renamed Budget Adapter',
+      sku: 'ACC-BUDGET-2',
+      category: 'Accessories',
+      price: 1.5,
+      stock: 0,
+      status: 'Draft',
+      imageUrl: null,
+    });
+
+    const searchOldSku = mockProductStore.listProducts({
+      search: 'ACC-BUDGET-1',
+      page: 1,
+      pageSize: 25,
+    });
+    expect(searchOldSku.meta.totalItems).toBe(0);
+
+    const searchNewName = mockProductStore.listProducts({
+      search: 'renamed budget',
+      stockStatus: 'out_of_stock',
+      page: 1,
+      pageSize: 25,
+    });
+    expect(searchNewName.meta.totalItems).toBe(1);
+
+    // Delete an early item (triggers swap-and-pop) and verify remaining items remain addressable
+    const firstId = initialList.data[0].id;
+    const lastId = initialList.data[9].id;
+    mockProductStore.deleteProduct(firstId);
+    expect(mockProductStore.getProductById(lastId).id).toBe(lastId);
+    expect(
+      mockProductStore.listProducts({ page: 1, pageSize: 25 }).meta.totalItems,
+    ).toBe(10);
+  });
 });
