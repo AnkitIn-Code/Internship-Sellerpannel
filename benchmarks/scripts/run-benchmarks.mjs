@@ -418,7 +418,13 @@ async function runSearchWorkload(page, keystrokeDelayMs, skuOffsetStart) {
     const lastKeyTime = performance.now();
 
     try {
-      await page.getByText('1 product found').waitFor({ timeout: 10_000 });
+      await page.waitForFunction(
+        (sku) =>
+          document.body.innerText.includes('1 product found') &&
+          Boolean(document.querySelector('tbody')?.innerText.includes(sku)),
+        queryText,
+        { polling: 'raf', timeout: 10_000 },
+      );
     } catch (err) {
       const val = await input.inputValue();
       const summary = await page.locator('text=/product.*found/').textContent().catch(() => 'none');
@@ -426,7 +432,6 @@ async function runSearchWorkload(page, keystrokeDelayMs, skuOffsetStart) {
         `Search timeout on delay=${keystrokeDelayMs} trial=${trial} query=${queryText} inputValue=${val} url=${page.url()} summary=${summary}: ${err.message}`,
       );
     }
-    await page.locator('tbody').getByText(queryText).waitFor();
     const resolvedTime = performance.now();
 
     const rowSku = await page

@@ -1,8 +1,8 @@
 {
   "metadata": {
     "stage": "search-optimization",
-    "gitCommit": "b82ebb4",
-    "timestamp": "2026-11-27T20:03:58.549Z",
+    "gitCommit": "4f8145e",
+    "timestamp": "2026-11-27T20:07:32.281Z",
     "os": "Linux 7.0.0-43-generic (x64)",
     "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
     "cpuCores": 4,
@@ -45,17 +45,17 @@
         },
         "firstKeystrokeToResultsLatency": {
           "trials": 20,
-          "medianMs": 1282.69,
-          "p95Ms": 1298.47,
-          "minMs": 1238.15,
-          "maxMs": 1323.84
+          "medianMs": 778.78,
+          "p95Ms": 805.21,
+          "minMs": 753.78,
+          "maxMs": 820.59
         },
         "lastKeystrokeToResultsLatency": {
           "trials": 20,
-          "medianMs": 819.24,
-          "p95Ms": 833.67,
-          "minMs": 800.37,
-          "maxMs": 837.91
+          "medianMs": 325.73,
+          "p95Ms": 339.2,
+          "minMs": 299.96,
+          "maxMs": 341.28
         }
       },
       "realisticTyping": {
@@ -85,17 +85,17 @@
         },
         "firstKeystrokeToResultsLatency": {
           "trials": 20,
-          "medianMs": 1759,
-          "p95Ms": 1777.33,
-          "minMs": 1637.19,
-          "maxMs": 1781.74
+          "medianMs": 1656.87,
+          "p95Ms": 1696.32,
+          "minMs": 1625.19,
+          "maxMs": 1699.19
         },
         "lastKeystrokeToResultsLatency": {
           "trials": 20,
-          "medianMs": 311.08,
-          "p95Ms": 320.06,
-          "minMs": 206.38,
-          "maxMs": 329.13
+          "medianMs": 210.29,
+          "p95Ms": 243.08,
+          "minMs": 181.71,
+          "maxMs": 247.69
         }
       }
     }

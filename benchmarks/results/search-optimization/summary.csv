@@ -1,7 +1,7 @@
 benchmark,workload,metric,value,unit
 searchEfficiency,rapid_40ms_9char,requestsInitiatedMedian,1,requests
-searchEfficiency,rapid_40ms_9char,firstKeyLatencyMedianMs,1282.69,ms
-searchEfficiency,rapid_40ms_9char,lastKeyLatencyMedianMs,819.24,ms
+searchEfficiency,rapid_40ms_9char,firstKeyLatencyMedianMs,778.78,ms
+searchEfficiency,rapid_40ms_9char,lastKeyLatencyMedianMs,325.73,ms
 searchEfficiency,realistic_150ms_9char,requestsInitiatedMedian,1,requests
-searchEfficiency,realistic_150ms_9char,firstKeyLatencyMedianMs,1759,ms
-searchEfficiency,realistic_150ms_9char,lastKeyLatencyMedianMs,311.08,ms
+searchEfficiency,realistic_150ms_9char,firstKeyLatencyMedianMs,1656.87,ms
+searchEfficiency,realistic_150ms_9char,lastKeyLatencyMedianMs,210.29,ms
