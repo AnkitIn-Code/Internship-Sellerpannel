@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-11-27T06:56:59.805Z",
+  "browserVersion": "Chromium 159.0.8154.6",
+  "preset": "desktop-1440x900-provided-throttling",
+  "runsPerRoute": 3,
+  "routes": {
+    "products": {
+      "route": "/products",
+      "runs": [
+        {
+          "run": 1,
+          "performance": 81,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "lcpMs": 214.14,
+          "tbtMs": 0,
+          "cls": 0.4027
+        },
+        {
+          "run": 2,
+          "performance": 81,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "lcpMs": 173.96,
+          "tbtMs": 0,
+          "cls": 0.4027
+        },
+        {
+          "run": 3,
+          "performance": 100,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "lcpMs": 173.59,
+          "tbtMs": 0,
+          "cls": 0.0126
+        }
+      ],
+      "median": {
+        "performance": 81,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "lcpMs": 173.96,
+        "tbtMs": 0,
+        "cls": 0.4027
+      }
+    },
+    "dashboard": {
+      "route": "/dashboard",
+      "runs": [
+        {
+          "run": 1,
+          "performance": 100,
+          "accessibility": 95,
+          "bestPractices": 100,
+          "lcpMs": 158.41,
+          "tbtMs": 0,
+          "cls": 0.0003
+        },
+        {
+          "run": 2,
+          "performance": 100,
+          "accessibility": 95,
+          "bestPractices": 100,
+          "lcpMs": 186.57,
+          "tbtMs": 0,
+          "cls": 0.0003
+        },
+        {
+          "run": 3,
+          "performance": 100,
+          "accessibility": 95,
+          "bestPractices": 100,
+          "lcpMs": 180.45,
+          "tbtMs": 0,
+          "cls": 0.0003
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 95,
+        "bestPractices": 100,
+        "lcpMs": 180.45,
+        "tbtMs": 0,
+        "cls": 0.0003
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --sp-bg-app: #f5f5f7;
+  --sp-bg-sidebar: #eeeef0;
+  --sp-bg-surface: #ffffff;
+  --sp-bg-secondary: #f5f5f7;
+  --sp-bg-hover: #f2f2f5;
+
+  /* Text */
+  --sp-text-primary: #1d1d1f;
+  --sp-text-secondary: #636366;
+  --sp-text-subtle: #86868b;
+  --sp-text-muted: #aeaeb2;
+
+  /* Borders */
+  --sp-border: #e5e5ea;
+  --sp-border-strong: #d1d1d6;
+
+  /* Purple Accent */
+  --sp-accent: #7952d9;
+  --sp-accent-hover: #6941c6;
+  --sp-accent-soft: #f1ecfc;
+
+  /* Semantic Status (WCAG AA contrast-adjusted foregrounds) */
+  --sp-status-published-bg: #dcfce7;
+  --sp-status-published-fg: #15803d;
+  --sp-status-published-dot: #16a34a;
+
+  --sp-status-draft-bg: #f2f2f4;
+  --sp-status-draft-fg: #52525b;
+  --sp-status-draft-dot: #636366;
+
+  --sp-status-low-bg: #fff1dc;
+  --sp-status-low-fg: #9a5b09;
+  --sp-status-low-dot: #c77b16;
+
+  --sp-status-out-bg: #fee2e2;
+  --sp-status-out-fg: #b91c1c;
+  --sp-status-out-dot: #dc2626;
+}
+
+@theme {
+  --color-app: var(--sp-bg-app);
+  --color-sidebar: var(--sp-bg-sidebar);
+  --color-surface: var(--sp-bg-surface);
+  --color-ink: var(--sp-text-primary);
+  --color-ink-secondary: var(--sp-text-secondary);
+  --color-ink-subtle: var(--sp-text-subtle);
+  --color-ink-muted: var(--sp-text-muted);
+  --color-line: var(--sp-border);
+  --color-line-strong: var(--sp-border-strong);
+  --color-accent: var(--sp-accent);
+  --color-accent-hover: var(--sp-accent-hover);
+  --color-accent-soft: var(--sp-accent-soft);
+}
+
+@layer base {
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    font-size: 13.5px;
+    line-height: 1.45;
+    background-color: var(--sp-bg-app);
+    color: var(--sp-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}

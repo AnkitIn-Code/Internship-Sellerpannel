@@ -1,0 +1,173 @@
+{
+  "metadata": {
+    "timestamp": "2026-11-27T06:53:11.597Z",
+    "os": "Linux 7.0.0-43-generic (x64)",
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
+    "cpuCores": 4,
+    "totalMemoryGB": 6.75,
+    "nodeVersion": "v24.22.0",
+    "browserVersion": "Chromium 159.0.8154.6",
+    "viewport": "1440x900",
+    "simulatedMswLatencyMs": 60,
+    "seed": 42026,
+    "trialsPerLatencyBenchmark": 20,
+    "warmupRuns": 3
+  },
+  "benchmarks": {
+    "scalability": [
+      {
+        "datasetSize": 1000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 882.05,
+        "filteredSummaryText": "1,000 products found",
+        "searchCorrect": true,
+        "usedJSHeapMB": 11.35,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 10000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 894.9,
+        "filteredSummaryText": "10,000 products found",
+        "searchCorrect": true,
+        "usedJSHeapMB": 14.5,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 25000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 980.55,
+        "filteredSummaryText": "25,000 products found",
+        "searchCorrect": true,
+        "usedJSHeapMB": 22.03,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 50000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 1054.61,
+        "filteredSummaryText": "50,000 products found",
+        "searchCorrect": true,
+        "usedJSHeapMB": 26.32,
+        "browserErrorCount": 0,
+        "errors": []
+      }
+    ],
+    "tableRendering": [
+      {
+        "datasetSize": 1000,
+        "pageSize": 25,
+        "initialLoadMs": 847.41,
+        "mountedRows": 25,
+        "totalDomNodes": 937,
+        "paginationLatency": {
+          "trials": 20,
+          "medianMs": 58.71,
+          "p95Ms": 100.29,
+          "minMs": 56.14,
+          "maxMs": 155.41
+        }
+      },
+      {
+        "datasetSize": 1000,
+        "pageSize": 100,
+        "initialLoadMs": 885.71,
+        "mountedRows": 100,
+        "totalDomNodes": 3037,
+        "paginationLatency": {
+          "trials": 20,
+          "medianMs": 74.33,
+          "p95Ms": 130.56,
+          "minMs": 60.15,
+          "maxMs": 204.82
+        }
+      },
+      {
+        "datasetSize": 50000,
+        "pageSize": 25,
+        "initialLoadMs": 1068.16,
+        "mountedRows": 25,
+        "totalDomNodes": 937,
+        "paginationLatency": {
+          "trials": 20,
+          "medianMs": 70.81,
+          "p95Ms": 131.84,
+          "minMs": 55.77,
+          "maxMs": 171.87
+        }
+      }
+    ],
+    "searchEfficiency": {
+      "datasetSize": 1000,
+      "queryPattern": "ELC-00001..ELC-00133 (9 chars each, uncached)",
+      "keystrokeDelayMs": 40,
+      "debounced": false,
+      "allTrialsCorrect": true,
+      "requestsPerTrial": {
+        "trials": 20,
+        "medianMs": 9,
+        "p95Ms": 9,
+        "minMs": 9,
+        "maxMs": 9
+      },
+      "inputToResultsLatency": {
+        "trials": 20,
+        "medianMs": 474.54,
+        "p95Ms": 478.7,
+        "minMs": 467.63,
+        "maxMs": 479.86
+      }
+    },
+    "bundle": {
+      "distJsAssets": [
+        {
+          "file": "assets/browser-MbH5K-DH.js",
+          "rawBytes": 709132,
+          "gzipBytes": 242077
+        },
+        {
+          "file": "assets/index-B60UzutW.js",
+          "rawBytes": 515588,
+          "gzipBytes": 154350
+        }
+      ],
+      "totalDistRawBytes": 1224720,
+      "totalDistGzipBytes": 396427,
+      "initialProductsRouteChunks": [
+        {
+          "url": "/assets/index-B60UzutW.js",
+          "rawBytes": 515588,
+          "contentLengthHeader": null
+        },
+        {
+          "url": "/assets/browser-MbH5K-DH.js",
+          "rawBytes": 709132,
+          "contentLengthHeader": null
+        }
+      ],
+      "initialProductsRouteRawBytes": 1224720,
+      "initialProductsRouteChunkCount": 2,
+      "note": "Baseline build has no route-based code splitting; MSW browser worker and Faker.js are bundled with the client demo."
+    },
+    "bulkOperations": {
+      "datasetSize": 1000,
+      "batchSize": 25,
+      "selectionModel": "page-scoped",
+      "dashboardConsistentAfterBulk": true,
+      "bulkUpdateLatency": {
+        "trials": 20,
+        "medianMs": 233.4,
+        "p95Ms": 241.95,
+        "minMs": 206.52,
+        "maxMs": 245.79
+      }
+    }
+  }
+}
