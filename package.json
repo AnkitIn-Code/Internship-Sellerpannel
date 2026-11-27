@@ -13,7 +13,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "benchmark:baseline": "node benchmarks/scripts/run-benchmarks.mjs",
-    "benchmark:lighthouse": "node benchmarks/scripts/run-lighthouse.mjs"
+    "benchmark:lighthouse": "node benchmarks/scripts/run-lighthouse.mjs",
+    "benchmark:store": "node benchmarks/scripts/profile-store.mjs"
   },
   "dependencies": {
     "@faker-js/faker": "^9.6.0",

@@ -1,14 +1,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
+import { execSync, spawn } from 'node:child_process';
 import lighthouse from 'lighthouse';
 import { chromium } from '@playwright/test';
 
 const ROOT = process.cwd();
-const RESULTS_DIR = path.join(ROOT, 'benchmarks/results/baseline');
 const PORT = 4175;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const RUNS = 3;
+
+function parseStage() {
+  const arg = process.argv.slice(2).find((a) => a.startsWith('--stage='));
+  return arg ? arg.slice('--stage='.length) : 'baseline-corrected';
+}
+
+function getGitHead() {
+  try {
+    return execSync('git rev-parse --short HEAD', { cwd: ROOT })
+      .toString()
+      .trim();
+  } catch {
+    return 'no-git';
+  }
+}
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -54,6 +68,12 @@ async function auditRoute(routePath, debugPort) {
     });
 
     const lhr = runnerResult.lhr;
+    const shiftElements =
+      lhr.audits['layout-shift-elements']?.details?.items?.map((item) => ({
+        node: item.node?.snippet ?? item.node?.nodeLabel ?? 'unknown',
+        score: Number((item.score ?? 0).toFixed(4)),
+      })) ?? [];
+
     runs.push({
       run: i + 1,
       performance: Math.round((lhr.categories.performance?.score ?? 0) * 100),
@@ -70,6 +90,7 @@ async function auditRoute(routePath, debugPort) {
       cls: Number(
         (lhr.audits['cumulative-layout-shift']?.numericValue ?? 0).toFixed(4),
       ),
+      layoutShiftElements: shiftElements,
     });
   }
 
@@ -88,7 +109,10 @@ async function auditRoute(routePath, debugPort) {
 }
 
 async function main() {
-  fs.mkdirSync(RESULTS_DIR, { recursive: true });
+  const stage = parseStage();
+  const resultsDir = path.join(ROOT, 'benchmarks/results', stage);
+  fs.mkdirSync(resultsDir, { recursive: true });
+
   const server = spawn(
     'npx',
     ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT)],
@@ -109,6 +133,8 @@ async function main() {
     const dashboardAudit = await auditRoute('/dashboard', debugPort);
 
     const output = {
+      stage,
+      gitCommit: getGitHead(),
       timestamp: new Date().toISOString(),
       browserVersion: `Chromium ${browser.version()}`,
       preset: 'desktop-1440x900-provided-throttling',
@@ -119,9 +145,9 @@ async function main() {
       },
     };
 
-    const outPath = path.join(RESULTS_DIR, 'lighthouse-baseline.json');
+    const outPath = path.join(resultsDir, 'lighthouse-results.json');
     fs.writeFileSync(outPath, JSON.stringify(output, null, 2));
-    console.log(`Lighthouse baseline saved to ${outPath}`);
+    console.log(`Lighthouse results saved to ${outPath}`);
   } finally {
     await browser.close();
     server.kill('SIGTERM');

@@ -1,12 +1,18 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const resultsDir =
+  process.env.E2E_RESULTS_DIR || 'benchmarks/results/final';
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
   forbidOnly: Boolean(process.env.CI),
   retries: 0,
   workers: 1,
-  reporter: [['list'], ['json', { outputFile: 'benchmarks/results/baseline/e2e-results.json' }]],
+  reporter: [
+    ['list'],
+    ['json', { outputFile: `${resultsDir}/e2e-results.json` }],
+  ],
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',

@@ -4,7 +4,9 @@ import { expect, test } from '@playwright/test';
 
 const SCREENSHOT_DIR = path.resolve(
   process.cwd(),
-  'benchmarks/results/baseline/screenshots',
+  process.env.E2E_RESULTS_DIR
+    ? `${process.env.E2E_RESULTS_DIR}/screenshots`
+    : 'benchmarks/results/final/screenshots',
 );
 
 test.beforeAll(() => {
