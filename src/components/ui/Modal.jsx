@@ -24,6 +24,16 @@ export function Modal({
     panelRef.current?.focus();
 
     const handleKeyDown = (event) => {
+      if (event.key === 'Tab') {
+        const focusable = [...panelRef.current.querySelectorAll('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')].filter(el => el.getClientRects().length);
+        const first = focusable[0];
+        const last = focusable.at(-1);
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === panelRef.current)) {
+          event.preventDefault(); last?.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || document.activeElement === panelRef.current)) {
+          event.preventDefault(); first?.focus();
+        }
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         onClose();
@@ -59,7 +69,7 @@ export function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative z-10 w-full max-w-md rounded-[12px] border border-[var(--sp-border)] bg-white shadow-lg focus:outline-none',
+          'relative z-10 max-h-[calc(100dvh-2rem)] overflow-y-auto w-full max-w-md rounded-[12px] border border-[var(--sp-border)] bg-white shadow-lg focus:outline-none',
           className,
         )}
       >

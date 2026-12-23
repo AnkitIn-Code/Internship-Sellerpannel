@@ -1,18 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
+import { Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 
 function computeMenuPosition(triggerEl) {
   const rect = triggerEl?.getBoundingClientRect();
   if (!rect) {
     return null;
   }
+  const workspace = triggerEl.closest('main')?.getBoundingClientRect();
   const spaceBelow = window.innerHeight - rect.bottom;
-  const openUpward = spaceBelow < 110;
+  const openUpward = spaceBelow < 140;
   return {
-    top: openUpward ? rect.top - 84 : rect.bottom + 4,
+    top: openUpward ? rect.top - 118 : rect.bottom + 4,
     right: Math.max(8, window.innerWidth - rect.right),
-    offscreen: rect.bottom < 0 || rect.top > window.innerHeight,
+    offscreen: rect.bottom < (workspace?.top ?? 0) || rect.top > (workspace?.bottom ?? window.innerHeight),
   };
 }
 
@@ -111,6 +112,18 @@ export function ProductRowActions({ product, onRequestDelete }) {
           style={{ top: `${menuPos.top}px`, right: `${menuPos.right}px` }}
           className="fixed z-50 w-40 rounded-[9px] border border-[var(--sp-border)] bg-white p-1 shadow-lg"
         >
+          <Link
+            to={`/products/${product.id}`}
+            role="menuitem"
+            onClick={() => setOpen(false)}
+            className="flex w-full items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[13px] font-medium text-[var(--sp-text-primary)] hover:bg-[var(--sp-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-accent)]"
+          >
+            <Eye
+              className="h-3.5 w-3.5 text-[var(--sp-text-secondary)]"
+              aria-hidden="true"
+            />
+            <span>View product</span>
+          </Link>
           <Link
             to={`/products/${product.id}/edit`}
             role="menuitem"

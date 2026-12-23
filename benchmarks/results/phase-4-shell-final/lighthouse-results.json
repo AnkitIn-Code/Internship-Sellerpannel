@@ -1,0 +1,96 @@
+{
+  "stage": "phase-4-shell-final",
+  "gitCommit": "e0735ff",
+  "timestamp": "2026-11-27T20:59:14.685Z",
+  "browserVersion": "Chromium 159.0.8154.6",
+  "preset": "desktop-1440x900-provided-throttling",
+  "runsPerRoute": 3,
+  "routes": {
+    "products": {
+      "route": "/products",
+      "runs": [
+        {
+          "run": 1,
+          "performance": 100,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "lcpMs": 291.71,
+          "tbtMs": 13.23,
+          "cls": 0,
+          "layoutShiftElements": []
+        },
+        {
+          "run": 2,
+          "performance": 100,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "lcpMs": 193.14,
+          "tbtMs": 0,
+          "cls": 0,
+          "layoutShiftElements": []
+        },
+        {
+          "run": 3,
+          "performance": 100,
+          "accessibility": 96,
+          "bestPractices": 100,
+          "lcpMs": 176.21,
+          "tbtMs": 0,
+          "cls": 0,
+          "layoutShiftElements": []
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 96,
+        "bestPractices": 100,
+        "lcpMs": 193.14,
+        "tbtMs": 0,
+        "cls": 0
+      }
+    },
+    "dashboard": {
+      "route": "/dashboard",
+      "runs": [
+        {
+          "run": 1,
+          "performance": 100,
+          "accessibility": 95,
+          "bestPractices": 100,
+          "lcpMs": 466.8,
+          "tbtMs": 0,
+          "cls": 0,
+          "layoutShiftElements": []
+        },
+        {
+          "run": 2,
+          "performance": 100,
+          "accessibility": 95,
+          "bestPractices": 100,
+          "lcpMs": 467.15,
+          "tbtMs": 0,
+          "cls": 0,
+          "layoutShiftElements": []
+        },
+        {
+          "run": 3,
+          "performance": 100,
+          "accessibility": 95,
+          "bestPractices": 100,
+          "lcpMs": 496.07,
+          "tbtMs": 0,
+          "cls": 0,
+          "layoutShiftElements": []
+        }
+      ],
+      "median": {
+        "performance": 100,
+        "accessibility": 95,
+        "bestPractices": 100,
+        "lcpMs": 467.15,
+        "tbtMs": 0,
+        "cls": 0
+      }
+    }
+  }
+}

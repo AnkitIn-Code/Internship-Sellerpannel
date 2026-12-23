@@ -14,10 +14,28 @@ export async function apiFetch(input, init) {
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(input, {
-    ...init,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(input, {
+      ...init,
+      headers,
+    });
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw error;
+    }
+    throw new ApiError(
+      error instanceof Error && error.message
+        ? `Network request failed: ${error.message}`
+        : 'Network request failed. Check your connection and try again.',
+      0,
+      'NETWORK_ERROR',
+    );
+  }
+
+  if (response.status === 204) {
+    return null;
+  }
 
   const contentType = response.headers.get('content-type') ?? '';
   const isJson = contentType.includes('application/json');
@@ -30,6 +48,14 @@ export async function apiFetch(input, init) {
       response.status,
       errorPayload.code,
       errorPayload.field,
+    );
+  }
+
+  if (!isJson || payload === null) {
+    throw new ApiError(
+      'Received an invalid API response. Mock Service Worker may still be initializing — please try again.',
+      response.status || 503,
+      'INVALID_API_RESPONSE',
     );
   }
 

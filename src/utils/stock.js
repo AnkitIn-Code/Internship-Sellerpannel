@@ -1,10 +1,11 @@
+import { getSettings } from '@/features/settings/settingsStore';
 export const LOW_STOCK_THRESHOLD = 10;
 
 export function getStockAvailability(stock) {
   if (stock <= 0) {
     return 'out_of_stock';
   }
-  if (stock <= LOW_STOCK_THRESHOLD) {
+  if (stock <= getSettings().lowStockThreshold) {
     return 'low_stock';
   }
   return 'in_stock';

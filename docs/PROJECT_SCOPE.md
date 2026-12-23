@@ -1,26 +1,24 @@
 # Project Scope
 
-## Included Features
+The current scope is the [simplified five-page seller workspace](SELLER_SIMPLIFICATION.md).
 
-- **Routes:** `/dashboard`, `/products`, `/products/new`, `/products/:id/edit` (with route-based code splitting for secondary routes).
-- **macOS Design System:** Centralized CSS custom properties (`#F5F5F7`, `#EEEEF0`, `#FFFFFF`, `#1D1D1F`, `#7952D9` purple accent), Apple system font stack, compact density, dot status indicators, and CLS-matched skeleton geometry (`0` CLS on `/products`).
-- **Dashboard (`/dashboard`):** Four live summary cards (Total, Active, Low Stock, Out of Stock) and a low-stock products table with edit links and catalog navigation.
-- **Product Catalog (`/products`):** Four summary cards reusing `useInventorySummaryQuery()`, `250 ms` debounced search by product name or SKU, segmented control (`All` / `Active` / `Drafts`), category/stock/sort filters, paginated table (25/50/100) with three-dot row action menu, delete confirmation, and page-scoped bulk publication status updates.
-- **Product Forms:** Shared create/edit form with Zod validation, unique SKU enforcement, and single-image local preview (JPEG/PNG/WebP ≤ 2 MB).
-- **Mock API:** MSW REST endpoints backed by deterministic seeded Mulberry32 synthetic datasets (`1,000` default; tested up to `50,000`) and an indexed in-memory store.
+## Included
 
-## Explicitly Excluded Features
+- Overview: a single page with basic totals, sales/order graphs, recent orders and stock alerts.
+- Products: original CRUD, images, debounced/cancellable search, filters, cached sorting, API pagination and bulk publication updates.
+- Orders: synthetic historical records, details, filtering/sorting/pagination and simple validated status transitions.
+- Inventory: existing product data, retail value and quick stock adjustment.
+- Settings: local store information, shared low-stock threshold and product page-size defaults.
+- Attributed real retail sample with INR/demo adaptations, MSW, lazy routes and charting.
+- Fixed-height macOS shell, collapsible desktop sidebar, mobile navigation and independently scrollable workspace.
+- Automated verification and separate benchmark evidence per phase.
 
-- Authentication, registration, and RBAC
-- Payment, order, customer, and cart management
-- Seller onboarding or profile settings
-- Revenue analytics, charts, or CSV export
-- Multi-image uploads, cloud storage, WebSockets, backend databases, or AI features
-- Row virtualization (`@tanstack/react-virtual`), explicitly rejected because API pagination bounds mounted rows to `25` (`937` DOM nodes at `50,000` products)
+## Excluded
 
-## Milestones
+Real authentication, seller accounts, checkout, payments, refunds, shipping
+integrations, messaging, marketing, warehouses, supplier purchasing, forecasting,
+AI, backend servers and databases. No standalone Analytics page; its functionality
+is integrated into Overview. No currency conversion or inventory cost model.
 
-- **Milestone 1 (Foundation):** Project setup, layout, shared UI primitives, initial routes. *(Complete)*
-- **Milestone 2 (Functional Implementation):** MSW API, deterministic dataset, CRUD workflows, filtering/sorting/pagination, bulk updates, loading/error/empty states. *(Complete)*
-- **Phase 2 (macOS UI Refinement, Verification & Performance Baseline):** macOS design tokens & UI redesign, expanded Vitest/RTL & Playwright E2E suites, visual screenshot verification, and baseline benchmarks. *(Complete)*
-- **Phase 3 (Performance Engineering & Evidence Collection):** Benchmark methodology fixes, `250 ms` search debouncing, route-based code splitting & lightweight dataset generator, `0`-CLS loading skeletons, indexed `MockProductStore` queries, regression testing, and reproducible evidence. *(Complete)*
+Historical Phase 3/4 reports describe their original workloads and are retained
+as evidence, not assertions about the expanded application's current performance.

@@ -43,7 +43,29 @@ async function applySimulatedControls(request) {
   return null;
 }
 
+
+async function businessResponse(request, operation) {
+  const error = await applySimulatedControls(request);
+  if (error) return error;
+  try {
+    const { businessStore } = await import('./businessStore');
+    return HttpResponse.json(await operation(businessStore));
+  } catch (error) {
+    return HttpResponse.json({ message: error.message, code: 'BUSINESS_API_ERROR' }, { status: error.status ?? 500 });
+  }
+}
+const paramsOf = request => Object.fromEntries(new URL(request.url).searchParams);
+
 export const handlers = [
+  http.get('/api/orders', ({ request }) => businessResponse(request, store => store.listOrders(paramsOf(request)))),
+  http.get('/api/orders/:id', ({ request, params }) => businessResponse(request, store => ({ data: store.getOrder(String(params.id)) }))),
+  http.patch('/api/orders/:id/status', ({ request, params }) => businessResponse(request, async store => {
+    const body = await request.json().catch(() => null);
+    return { data: store.updateStatus(String(params.id), body?.status) };
+  })),
+  http.get('/api/analytics/overview', ({ request }) => businessResponse(request, store => store.analytics(Number(paramsOf(request).days ?? 30)))),
+  http.get('/api/analytics/sales', ({ request }) => businessResponse(request, store => store.analytics(Number(paramsOf(request).days ?? 30)))),
+
   http.get('/api/inventory/summary', async ({ request }) => {
     const errorResponse = await applySimulatedControls(request);
     if (errorResponse) {

@@ -11,7 +11,7 @@ export function LowStockTable({ items }) {
     return (
       <EmptyState
         title="No low-stock products"
-        description="All products currently have either healthy stock levels above 10 units or are marked out of stock."
+        description="All products currently have either healthy stock levels above the configured threshold or are marked out of stock."
       />
     );
   }

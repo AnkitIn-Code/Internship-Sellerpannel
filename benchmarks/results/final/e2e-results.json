@@ -55,7 +55,7 @@
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 30000,
         "use": {
-          "baseURL": "http://127.0.0.1:4173",
+          "baseURL": "http://127.0.0.1:4176",
           "trace": "on-first-retry",
           "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Safari/537.36",
           "viewport": {
@@ -100,8 +100,8 @@
     "version": "1.65.1",
     "workers": 1,
     "webServer": {
-      "command": "npm run preview -- --host 127.0.0.1 --port 4173",
-      "url": "http://127.0.0.1:4173",
+      "command": "npm run preview -- --host 127.0.0.1 --port 4176",
+      "url": "http://127.0.0.1:4176",
       "reuseExistingServer": true,
       "timeout": 60000
     }
@@ -112,12 +112,115 @@
       "file": "sellerpanel.spec.js",
       "column": 0,
       "line": 0,
-      "specs": [],
+      "specs": [
+        {
+          "title": "desktop sidebar collapses and workspace scrolls independently",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1214,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:06.454Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1069388538d443c58eac-80aa83b7eee0c4bd51c9",
+          "file": "sellerpanel.spec.js",
+          "line": 290,
+          "column": 1
+        },
+        {
+          "title": "row menus follow workspace scrolling and close when their trigger leaves it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1137,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:07.681Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1069388538d443c58eac-5a65693c64cda5c04ac8",
+          "file": "sellerpanel.spec.js",
+          "line": 315,
+          "column": 1
+        },
+        {
+          "title": "mobile navigation, horizontal table scrolling, forms and short viewports remain accessible",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2140,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:08.833Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1069388538d443c58eac-d30f979ce53060c997cc",
+          "file": "sellerpanel.spec.js",
+          "line": 328,
+          "column": 1
+        }
+      ],
       "suites": [
         {
           "title": "SellerPanel End-to-End Workflows",
           "file": "sellerpanel.spec.js",
-          "line": 20,
+          "line": 24,
           "column": 6,
           "specs": [
             {
@@ -136,12 +239,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1505,
+                      "duration": 1391,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:28:43.900Z",
+                      "startTime": "2026-11-28T05:03:47.485Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -151,7 +254,7 @@
               ],
               "id": "1069388538d443c58eac-41606faca7512d8c5935",
               "file": "sellerpanel.spec.js",
-              "line": 21,
+              "line": 25,
               "column": 3
             },
             {
@@ -170,12 +273,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7124,
+                      "duration": 5867,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:28:45.577Z",
+                      "startTime": "2026-11-28T05:03:49.071Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -185,7 +288,7 @@
               ],
               "id": "1069388538d443c58eac-5ecb22e2ec7a54af2471",
               "file": "sellerpanel.spec.js",
-              "line": 44,
+              "line": 48,
               "column": 3
             },
             {
@@ -204,12 +307,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 2364,
+                      "duration": 2350,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:28:52.718Z",
+                      "startTime": "2026-11-28T05:03:54.964Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -219,7 +322,7 @@
               ],
               "id": "1069388538d443c58eac-83140858161d5993fdf7",
               "file": "sellerpanel.spec.js",
-              "line": 115,
+              "line": 143,
               "column": 3
             },
             {
@@ -238,12 +341,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 1525,
+                      "duration": 1778,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:28:55.093Z",
+                      "startTime": "2026-11-28T05:03:57.343Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -253,7 +356,7 @@
               ],
               "id": "1069388538d443c58eac-c87e52768695f20d71e7",
               "file": "sellerpanel.spec.js",
-              "line": 156,
+              "line": 184,
               "column": 3
             },
             {
@@ -272,12 +375,12 @@
                       "workerIndex": 0,
                       "parallelIndex": 0,
                       "status": "passed",
-                      "duration": 7055,
+                      "duration": 7300,
                       "errors": [],
                       "stdout": [],
                       "stderr": [],
                       "retry": 0,
-                      "startTime": "2026-11-27T20:28:56.646Z",
+                      "startTime": "2026-11-28T05:03:59.140Z",
                       "annotations": [],
                       "attachments": []
                     }
@@ -287,19 +390,231 @@
               ],
               "id": "1069388538d443c58eac-78ea1e5e6a4c5011bc2b",
               "file": "sellerpanel.spec.js",
-              "line": 187,
+              "line": 215,
               "column": 3
             }
           ]
+        }
+      ]
+    },
+    {
+      "title": "workspace.spec.js",
+      "file": "workspace.spec.js",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "one Overview uses real sample records, INR and working date filters",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2530,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:11.030Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "469843e17c99c5f3017e-cd950b938572c4255d7f",
+          "file": "workspace.spec.js",
+          "line": 20,
+          "column": 1
+        },
+        {
+          "title": "order details, status transitions, and overview revenue stay consistent",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2527,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:13.585Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "469843e17c99c5f3017e-a0c9da5abaf7af2fce5d",
+          "file": "workspace.spec.js",
+          "line": 51,
+          "column": 1
+        },
+        {
+          "title": "stock adjustment validates input and refreshes Products and Overview",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4013,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:16.137Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "469843e17c99c5f3017e-bd1b3da9572bbe46d63f",
+          "file": "workspace.spec.js",
+          "line": 91,
+          "column": 1
+        },
+        {
+          "title": "settings persist, update stock thresholds and page sizes, and reset",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2578,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:20.169Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "469843e17c99c5f3017e-9d0c4ede713c37f0c972",
+          "file": "workspace.spec.js",
+          "line": 131,
+          "column": 1
+        },
+        {
+          "title": "all five pages in a connected frame remain responsive with stationary desktop navigation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 24467,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:22.761Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "469843e17c99c5f3017e-0a7381fabad71a61048b",
+          "file": "workspace.spec.js",
+          "line": 169,
+          "column": 1
+        },
+        {
+          "title": "Products initial load does not fetch chart or business dataset chunks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chromium",
+              "projectName": "chromium",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1895,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-28T05:04:47.241Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "469843e17c99c5f3017e-e98a8418463dc2edc31d",
+          "file": "workspace.spec.js",
+          "line": 238,
+          "column": 1
         }
       ]
     }
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-11-27T20:28:43.040Z",
-    "duration": 20741.172000000002,
-    "expected": 5,
+    "startTime": "2026-11-28T05:03:46.610Z",
+    "duration": 62605.858,
+    "expected": 14,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

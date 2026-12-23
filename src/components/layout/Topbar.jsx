@@ -2,6 +2,8 @@ import { ChevronRight, Menu } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 
 function getBreadcrumbs(pathname) {
+  const pageNames = { '/orders': 'Orders', '/inventory': 'Inventory', '/settings': 'Settings' };
+  if (pageNames[pathname]) return [{ label: pageNames[pathname] }];
   if (pathname === '/dashboard') {
     return [{ label: 'Overview', to: '/dashboard' }];
   }
@@ -15,6 +17,12 @@ function getBreadcrumbs(pathname) {
     return [
       { label: 'Products', to: '/products' },
       { label: 'Edit Product' },
+    ];
+  }
+  if (pathname.startsWith('/products/')) {
+    return [
+      { label: 'Products', to: '/products' },
+      { label: 'Product Details' },
     ];
   }
   if (pathname === '/products') {
@@ -39,7 +47,7 @@ export function Topbar({ onOpenMobileMenu }) {
           <Menu className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px]">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[12px]">
           <span className="font-medium text-[var(--sp-text-secondary)]">
             SellerPanel
           </span>
@@ -66,15 +74,6 @@ export function Topbar({ onOpenMobileMenu }) {
         </nav>
       </div>
 
-      <div className="flex items-center">
-        <span className="inline-flex items-center gap-1.5 rounded-[6px] border border-[var(--sp-border)] bg-[var(--sp-bg-secondary)] px-2 py-1 text-[11px] font-medium text-[var(--sp-text-secondary)]">
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-[var(--sp-status-published-dot)]"
-            aria-hidden="true"
-          />
-          MSW Catalog
-        </span>
-      </div>
     </header>
   );
 }

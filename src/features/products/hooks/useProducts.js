@@ -21,14 +21,14 @@ import {
 export function useInventorySummaryQuery() {
   return useQuery({
     queryKey: inventorySummaryQueryKey,
-    queryFn: ({ signal }) => fetchInventorySummary(signal),
+    queryFn: () => fetchInventorySummary(),
   });
 }
 
 export function useProductsQuery(params) {
   return useQuery({
     queryKey: productsQueryKeys.list(params),
-    queryFn: ({ signal }) => fetchProducts(params, signal),
+    queryFn: () => fetchProducts(params),
     placeholderData: keepPreviousData,
   });
 }
@@ -36,7 +36,7 @@ export function useProductsQuery(params) {
 export function useProductQuery(id) {
   return useQuery({
     queryKey: productsQueryKeys.detail(id ?? ''),
-    queryFn: ({ signal }) => fetchProductById(id, signal),
+    queryFn: () => fetchProductById(id),
     enabled: Boolean(id),
     retry: false,
   });

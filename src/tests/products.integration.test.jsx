@@ -1,26 +1,32 @@
+import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { http, HttpResponse, delay } from 'msw';
-import { renderWithApp } from './testUtils';
+import { AppProviders } from '@/app/providers';
+import { AppRouter } from '@/app/router';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
+import { businessStore } from '@/mocks/businessStore';
+import { createTestQueryClient, renderWithApp } from './testUtils';
 import { server } from './server';
 import { mockProductStore } from '@/mocks/store';
 
 describe('SellerPanel integration workflows', () => {
-  it('renders dashboard summary cards and low-stock table from mock data', async () => {
+  it('renders a single overview with current catalog totals and inventory alerts', async () => {
     renderWithApp(['/dashboard']);
 
     expect(
-      await screen.findByRole('heading', { name: 'Catalog Overview' }),
+      await screen.findByRole('heading', { name: 'Business Overview' }),
     ).toBeInTheDocument();
 
     const summary = mockProductStore.getInventorySummary();
     expect(await screen.findByText('Total Products')).toBeInTheDocument();
     expect(
-      screen.getByText(summary.totalProducts.toLocaleString()),
+      within(screen.getByRole('region', { name: 'Business summary' })).getByText(summary.totalProducts.toLocaleString()),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Low-Stock Products' }),
+      screen.getByRole('heading', { name: 'Inventory alerts' }),
     ).toBeInTheDocument();
   });
 
@@ -143,7 +149,7 @@ describe('SellerPanel integration workflows', () => {
 
     // Verify dashboard reflects 36 products
     await user.click(screen.getByRole('link', { name: 'Overview' }));
-    expect(await screen.findByText('36')).toBeInTheDocument();
+    expect(await within(await screen.findByRole('region', { name: 'Business summary' })).findByText('36')).toBeInTheDocument();
 
     // Return to products and delete via three-dot menu + ConfirmationDialog
     await user.click(screen.getByRole('link', { name: 'Products' }));
@@ -267,7 +273,7 @@ describe('SellerPanel integration workflows', () => {
   it('toggles mobile navigation drawer and desktop sidebar collapse', async () => {
     const user = userEvent.setup();
     renderWithApp(['/dashboard']);
-    await screen.findByRole('heading', { name: 'Catalog Overview' });
+    await screen.findByRole('heading', { name: 'Business Overview' });
 
     await user.click(
       screen.getByRole('button', { name: 'Open navigation menu' }),
@@ -344,5 +350,107 @@ describe('SellerPanel integration workflows', () => {
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(searchInput).toHaveValue('');
     expect(await screen.findByText('6 products found')).toBeInTheDocument();
+  });
+
+  it('deduplicates dashboard summary and analytics requests under React StrictMode', async () => {
+    let overviewCalls = 0;
+    let inventoryCalls = 0;
+
+    server.use(
+      http.get('/api/analytics/overview', async ({ request }) => {
+        overviewCalls += 1;
+        await delay(30);
+        const days = Number(new URL(request.url).searchParams.get('days') ?? 30);
+        return HttpResponse.json(businessStore.analytics(days));
+      }),
+      http.get('/api/inventory/summary', async () => {
+        inventoryCalls += 1;
+        await delay(30);
+        return HttpResponse.json(mockProductStore.getInventorySummary());
+      }),
+    );
+
+    const queryClient = createTestQueryClient();
+    render(
+      <StrictMode>
+        <MemoryRouter initialEntries={['/dashboard']}>
+          <AppProviders queryClient={queryClient}>
+            <AppRouter />
+          </AppProviders>
+        </MemoryRouter>
+      </StrictMode>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Business Overview' }),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: /low-stock products/i }),
+    ).toBeInTheDocument();
+
+    expect(overviewCalls).toBe(1);
+    expect(inventoryCalls).toBe(1);
+  });
+
+  it('catches rendering errors in ErrorBoundary and recovers on retry', async () => {
+    const user = userEvent.setup();
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let shouldThrow = true;
+
+    function UnstableChild() {
+      if (shouldThrow) {
+        throw new Error('Simulated dashboard crash');
+      }
+      return <p>Recovered child view</p>;
+    }
+
+    try {
+      render(
+        <ErrorBoundary title="View crashed" showReload={false}>
+          <UnstableChild />
+        </ErrorBoundary>,
+      );
+
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+      expect(screen.getByText('Simulated dashboard crash')).toBeInTheDocument();
+
+      shouldThrow = false;
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+      expect(screen.getByText('Recovered child view')).toBeInTheDocument();
+    } finally {
+      consoleSpy.mockRestore();
+    }
+  });
+
+  it('opens the product detail view page from the catalog table and links to edit', async () => {
+    const user = userEvent.setup();
+    const target = mockProductStore.listProducts({
+      page: 1,
+      pageSize: 25,
+    }).data[0];
+
+    renderWithApp(['/products']);
+
+    const productLink = await screen.findByRole('link', { name: target.name });
+    await user.click(productLink);
+
+    expect(
+      await screen.findByRole('heading', { name: target.name }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Product media' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('region', { name: 'Product information' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`SKU: ${target.sku}`)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Edit Product' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Edit Product' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByLabelText(/Product name/i)).toHaveValue(
+      target.name,
+    );
   });
 });

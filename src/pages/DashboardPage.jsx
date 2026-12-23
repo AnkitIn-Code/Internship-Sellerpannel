@@ -1,135 +1,162 @@
-import { Link } from 'react-router-dom';
-import {
-  AlertTriangle,
-  ArrowRight,
-  CheckCircle2,
-  Package,
-  XCircle,
-} from 'lucide-react';
-import { DashboardSummaryCard } from '@/features/dashboard/components/DashboardSummaryCard';
-import { LowStockTable } from '@/features/dashboard/components/LowStockTable';
-import { useInventorySummaryQuery } from '@/features/products/hooks/useProducts';
-import { ErrorState } from '@/components/ui/ErrorState';
+import { useSearchParams } from 'react-router-dom';
+import { IndianRupee, ShoppingBag, Package, AlertTriangle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { Select } from '@/components/ui/Select';
+import { useWorkspaceQuery } from '@/features/workspace/api';
+import { useInventorySummaryQuery } from '@/features/products/hooks/useProducts';
+import {
+  PageHeader,
+  MetricCard,
+  Panel,
+  QueryState,
+  TextLink,
+  RecentOrders,
+} from '@/features/workspace/components';
+import { RevenueChart, BarsChart } from '@/features/analytics/Charts';
+import {
+  money,
+  REFERENCE_DATE,
+  displayDate,
+} from '@/features/analytics/calculations';
 
-export function DashboardPage() {
-  const { data, isLoading, isError, error, refetch } =
-    useInventorySummaryQuery();
-
+function DashboardLoading() {
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-[24px] leading-tight font-semibold tracking-tight text-[var(--sp-text-primary)]">
-            Catalog Overview
-          </h1>
-          <p className="mt-1 text-[13px] text-[var(--sp-text-secondary)]">
-            Monitor product catalog totals, publication counts, and items
-            requiring restock.
-          </p>
-        </div>
-
-        <Link
-          to="/products"
-          className="inline-flex h-9 items-center justify-center gap-2 self-start rounded-[7px] bg-[var(--sp-accent)] px-3.5 text-[13px] font-medium text-white hover:bg-[var(--sp-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-accent)] focus-visible:ring-offset-2 sm:self-auto"
-        >
-          <span>Open Product Catalog</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+    <div aria-label="Loading overview" className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <Skeleton key={i} className="h-[126px] w-full" />
+        ))}
       </div>
-
-      {isLoading ? (
-        <>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="space-y-2.5 rounded-[10px] border border-[var(--sp-border)] bg-white p-4"
-              >
-                <Skeleton className="h-3.5 w-24" />
-                <Skeleton className="h-7 w-16" />
-                <Skeleton className="h-3 w-32" />
-              </div>
-            ))}
-          </div>
-          <div className="space-y-3 rounded-[10px] border border-[var(--sp-border)] bg-white p-4">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-44 w-full" />
-          </div>
-        </>
-      ) : isError ? (
-        <ErrorState
-          title="Unable to load inventory summary"
-          message={
-            error instanceof Error
-              ? error.message
-              : 'An unexpected error occurred while loading dashboard statistics.'
-          }
-          onRetry={() => {
-            void refetch();
-          }}
-        />
-      ) : data ? (
-        <>
-          <section
-            aria-label="Inventory summary"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <DashboardSummaryCard
-              title="Total Products"
-              value={data.totalProducts}
-              description="All SKUs in catalog"
-              icon={Package}
-              tone="neutral"
-            />
-            <DashboardSummaryCard
-              title="Active Products"
-              value={data.activeProducts}
-              description="Published and visible"
-              icon={CheckCircle2}
-              tone="success"
-            />
-            <DashboardSummaryCard
-              title="Low Stock"
-              value={data.lowStockProducts}
-              description="1 to 10 units remaining"
-              icon={AlertTriangle}
-              tone="warning"
-            />
-            <DashboardSummaryCard
-              title="Out of Stock"
-              value={data.outOfStockProducts}
-              description="0 units remaining"
-              icon={XCircle}
-              tone="danger"
-            />
-          </section>
-
-          <section aria-labelledby="low-stock-heading" className="space-y-3">
-            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h2
-                  id="low-stock-heading"
-                  className="text-[16px] font-semibold text-[var(--sp-text-primary)]"
-                >
-                  Low-Stock Products
-                </h2>
-                <p className="text-[12px] text-[var(--sp-text-secondary)]">
-                  Lowest-stock items (1–10 units) sorted by remaining quantity.
-                </p>
-              </div>
-              <Link
-                to="/products?stockStatus=low_stock"
-                className="rounded text-[12px] font-medium text-[var(--sp-accent)] hover:text-[var(--sp-accent-hover)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-accent)]"
-              >
-                View all low-stock products
-              </Link>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-[300px] w-full" />
+        <Skeleton className="h-[300px] w-full" />
+      </div>
+      <Skeleton className="h-[330px] w-full" />
+    </div>
+  );
+}
+export function DashboardPage() {
+  const [params, setParams] = useSearchParams();
+  const days = [7, 30, 90].includes(Number(params.get('days')))
+    ? Number(params.get('days'))
+    : 30;
+  const query = useWorkspaceQuery('analytics/overview', { days });
+  const inventory = useInventorySummaryQuery();
+  const data = query.data;
+  const stock = inventory.data;
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Business Overview"
+        description="Your sales, orders and stock in one place."
+      >
+        <div className="w-40">
+          <Select
+            aria-label="Date range"
+            value={days}
+            onChange={(event) => setParams({ days: event.target.value })}
+            options={[7, 30, 90].map((n) => ({
+              value: n,
+              label: 'Last ' + n + ' days',
+            }))}
+          />
+        </div>
+      </PageHeader>
+      <p className="text-[12px] text-ink-secondary">
+        Retail sample ending {displayDate(REFERENCE_DATE)} · INR demo prices.{' '}
+        <a
+          href="/data-source.html"
+          target="_blank"
+          rel="noreferrer"
+          className="text-accent hover:underline"
+        >
+          About this dataset
+        </a>
+      </p>
+      <QueryState query={query} fallback={<DashboardLoading />}>
+        {data && (
+          <div className="space-y-4">
+            <section
+              aria-label="Business summary"
+              className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+            >
+              <MetricCard
+                label="Total Revenue"
+                value={money(data.current.revenue)}
+                icon={IndianRupee}
+                note="Completed sample orders"
+              />
+              <MetricCard
+                label="Total Orders"
+                value={data.current.orders.toLocaleString('en-IN')}
+                icon={ShoppingBag}
+                note={'Selected ' + days + ' days'}
+              />
+              <MetricCard
+                label="Total Products"
+                value={stock?.totalProducts.toLocaleString('en-IN') ?? '—'}
+                icon={Package}
+                note="Current catalog"
+              />
+              <MetricCard
+                label="Low Stock"
+                value={stock?.lowStockProducts.toLocaleString('en-IN') ?? '—'}
+                icon={AlertTriangle}
+                note="Products needing attention"
+              />
+            </section>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Panel title="Sales">
+                <RevenueChart data={data.timeline} />
+              </Panel>
+              <Panel title="Orders over time">
+                <BarsChart
+                  data={data.timeline.map((day) => ({
+                    name: day.date.slice(5),
+                    value: day.orders,
+                  }))}
+                />
+              </Panel>
             </div>
-
-            <LowStockTable items={data.lowStockItems} />
-          </section>
-        </>
-      ) : null}
+            <Panel
+              title="Recent orders"
+              action={<TextLink to="/orders">View All Orders</TextLink>}
+            >
+              <RecentOrders orders={data.recentOrders} />
+            </Panel>
+            <Panel
+              title="Inventory alerts"
+              action={<TextLink to="/inventory">Open Inventory</TextLink>}
+            >
+              {inventory.isError ? (
+                <p role="alert">
+                  Inventory unavailable.{' '}
+                  <button
+                    className="text-accent"
+                    onClick={() => inventory.refetch()}
+                  >
+                    Retry inventory
+                  </button>
+                </p>
+              ) : stock ? (
+                <p className="flex flex-wrap gap-3 text-[13px]">
+                  <TextLink to="/inventory?stockStatus=low_stock">
+                    {stock.lowStockProducts} low-stock products
+                  </TextLink>
+                  <TextLink to="/inventory?stockStatus=out_of_stock">
+                    {stock.outOfStockProducts} out-of-stock products
+                  </TextLink>
+                  <span className="text-ink-secondary">
+                    Current stock · unaffected by sales dates
+                  </span>
+                </p>
+              ) : (
+                <p>Loading inventory…</p>
+              )}
+            </Panel>
+          </div>
+        )}
+      </QueryState>
     </div>
   );
 }

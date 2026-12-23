@@ -9,6 +9,10 @@ const SCREENSHOT_DIR = path.resolve(
     : 'benchmarks/results/final/screenshots',
 );
 
+// Keep the original engineering workloads on their explicit synthetic catalog.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sellerpanel_dataset_size', '1000'));
+});
 test.beforeAll(() => {
   fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
 });
@@ -25,15 +29,15 @@ test.describe('SellerPanel End-to-End Workflows', () => {
     await waitForMockApiReady(page);
 
     await expect(
-      page.getByRole('heading', { name: 'Catalog Overview' }),
+      page.getByRole('heading', { name: 'Business Overview' }),
     ).toBeVisible();
     await expect(page.getByText('Total Products')).toBeVisible();
-    await expect(page.getByText('1,000')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Business summary' }).getByText('1,000', { exact: true })).toBeVisible();
     await expect(
-      page.getByRole('heading', { name: 'Low-Stock Products' }),
+      page.getByRole('heading', { name: 'Inventory alerts' }),
     ).toBeVisible();
 
-    await page.getByRole('link', { name: 'Open Product Catalog' }).click();
+    await page.getByRole('link', { name: 'Products', exact: true }).click();
     await expect(page).toHaveURL(/\/products$/);
     await expect(
       page.getByRole('heading', { name: 'Products' }),
@@ -86,11 +90,35 @@ test.describe('SellerPanel End-to-End Workflows', () => {
       page.locator('tbody tr').first().getByText('Low Stock'),
     ).toBeVisible();
 
-    // Verify dashboard reflects 1,001 total products
+    // Click the product row link to open its detail view page (image left, info right) and navigate to Edit
+    await page
+      .locator('tbody')
+      .getByRole('link', { name: 'MacOS Mechanical Keyboard' })
+      .click();
+    await expect(page).toHaveURL(/\/products\/[^/]+$/);
+    await expect(
+      page.getByRole('heading', { name: 'MacOS Mechanical Keyboard' }),
+    ).toBeVisible();
+    const mediaBox = await page
+      .getByRole('region', { name: 'Product media' })
+      .boundingBox();
+    const infoBox = await page
+      .getByRole('region', { name: 'Product information' })
+      .boundingBox();
+    expect(mediaBox.x).toBeLessThan(infoBox.x);
+    await page.getByRole('link', { name: 'Edit Product' }).click();
+    await expect(page).toHaveURL(/\/products\/[^/]+\/edit$/);
+    await expect(
+      page.getByRole('heading', { name: 'Edit Product' }),
+    ).toBeVisible();
+    await page.getByRole('link', { name: 'Back to Products' }).click();
+    await expect(page).toHaveURL(/\/products$/);
+
+    // Verify the current-inventory dashboard tab reflects 1,001 total products
     await page.getByRole('link', { name: 'Overview' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
-      page.getByRole('region', { name: 'Inventory summary' }).getByText('1,001'),
+      page.getByRole('region', { name: 'Business summary' }).getByText('1,001'),
     ).toBeVisible();
 
     // Return to Products and delete
@@ -170,7 +198,7 @@ test.describe('SellerPanel End-to-End Workflows', () => {
 
     await page.getByRole('link', { name: 'Overview' }).click();
     await expect(
-      page.getByRole('heading', { name: 'Catalog Overview' }),
+      page.getByRole('heading', { name: 'Business Overview' }),
     ).toBeVisible();
 
     await page.goBack();
@@ -180,7 +208,7 @@ test.describe('SellerPanel End-to-End Workflows', () => {
 
     await page.goForward();
     await expect(
-      page.getByRole('heading', { name: 'Catalog Overview' }),
+      page.getByRole('heading', { name: 'Business Overview' }),
     ).toBeVisible();
   });
 
@@ -210,7 +238,15 @@ test.describe('SellerPanel End-to-End Workflows', () => {
         `Unexpected horizontal overflow at ${vp.name}`,
       ).toBeLessThanOrEqual(overflowInfo.clientWidth);
 
-      if (vp.name === 'desktop-1440' || vp.name === 'mobile-390') {
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(vp.height);
+      if (vp.width >= 1024) {
+        const sidebar = page.getByRole('complementary');
+        const before = await sidebar.boundingBox();
+        await page.locator('main').evaluate(el => { el.scrollTop = 200; });
+        expect(await sidebar.boundingBox()).toEqual(before);
+        await page.locator('main').evaluate(el => { el.scrollTop = 0; });
+      }
+      {
         await page.screenshot({
           path: path.join(SCREENSHOT_DIR, `products-${vp.name}.png`),
           fullPage: false,
@@ -249,4 +285,70 @@ test.describe('SellerPanel End-to-End Workflows', () => {
       fullPage: false,
     });
   });
+});
+
+test('desktop sidebar collapses and workspace scrolls independently', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto('/products');
+  await waitForMockApiReady(page);
+  const sidebar = page.getByRole('complementary', { name: 'Primary navigation' });
+  const main = page.locator('main');
+  const initialSidebar = await sidebar.boundingBox();
+  const initialHeader = await page.locator('header').boundingBox();
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect(sidebar).toHaveCSS('width', '64px');
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'products-collapsed.png') });
+  await expect(sidebar.getByRole('link', { name: 'Products', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Expand sidebar' }).click();
+  await expect(sidebar).toHaveCSS('width', '220px');
+  await main.evaluate(el => { el.scrollTop = 250; });
+  await expect.poll(() => main.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  expect(await sidebar.boundingBox()).toEqual(initialSidebar);
+  expect(await page.locator('header').boundingBox()).toEqual(initialHeader);
+  expect(await page.evaluate(() => ({
+    top: window.scrollY,
+    overflow: document.documentElement.scrollHeight > innerHeight,
+  }))).toEqual({ top: 0, overflow: false });
+  expect(await sidebar.evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
+});
+
+test('row menus follow workspace scrolling and close when their trigger leaves it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto('/products');
+  await waitForMockApiReady(page);
+  const trigger = page.getByRole('button', { name: /^Actions for/ }).first();
+  await trigger.click();
+  const before = await page.getByRole('menu').boundingBox();
+  await page.locator('main').evaluate(el => { el.scrollTop += 30; });
+  await expect.poll(async () => (await page.getByRole('menu').boundingBox())?.y).toBeCloseTo(before.y - 30, 0);
+  await page.locator('main').evaluate(el => { el.scrollTop = 600; });
+  await expect(page.getByRole('menu')).toBeHidden();
+});
+
+test('mobile navigation, horizontal table scrolling, forms and short viewports remain accessible', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/products');
+  await waitForMockApiReady(page);
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  await expect(page.getByRole('link', { name: 'Overview', exact: true })).toBeVisible();
+  await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'mobile-navigation.png') });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Open navigation menu' })).toBeFocused();
+  const tableScroll = page.locator('table').locator('..');
+  await tableScroll.evaluate(el => { el.scrollLeft = el.scrollWidth; });
+  expect(await tableScroll.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+  await page.getByRole('button', { name: /^Actions for/ }).first().click();
+  await page.getByRole('menuitem', { name: 'Delete product' }).click();
+  const dialog = await page.getByRole('dialog').boundingBox();
+  expect(dialog.x).toBeGreaterThanOrEqual(0);
+  expect(dialog.y + dialog.height).toBeLessThanOrEqual(844);
+  await page.keyboard.press('Escape');
+  await page.goto('/products/new');
+  await waitForMockApiReady(page);
+  await page.getByRole('button', { name: 'Save Product' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: 'Save Product' })).toBeInViewport();
+  await page.setViewportSize({ width: 1024, height: 200 });
+  const sidebar = page.getByRole('complementary');
+  await sidebar.getByRole('link', { name: 'Products', exact: true }).focus();
+  await expect(sidebar.getByRole('link', { name: 'Products', exact: true })).toBeInViewport();
 });

@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   productFormSchema,
   validateProductImageFile,
 } from '@/features/products/schemas/productSchema';
 import { generateSyntheticProducts } from '@/mocks/dataset';
 import { mockProductStore, StoreConflictError } from '@/mocks/store';
+import { apiFetch, ApiError } from '@/utils/apiClient';
 import { formatCurrency, formatDate } from '@/utils/format';
 import { getStockAvailability, getStockAvailabilityLabel } from '@/utils/stock';
 
@@ -21,9 +22,9 @@ describe('stock classification rules', () => {
 });
 
 describe('formatting utilities', () => {
-  it('formats USD prices and ISO dates safely', () => {
-    expect(formatCurrency(0)).toBe('$0.00');
-    expect(formatCurrency(1234.5)).toBe('$1,234.50');
+  it('formats INR prices and ISO dates safely', () => {
+    expect(formatCurrency(0)).toBe('₹0.00');
+    expect(formatCurrency(1234.5)).toBe('₹1,234.50');
     expect(formatDate('2026-11-01T12:00:00.000Z')).toContain('2026');
     expect(formatDate('invalid-date')).toBe('—');
   });
@@ -206,5 +207,116 @@ describe('synthetic dataset & mock store', () => {
     expect(
       mockProductStore.listProducts({ page: 1, pageSize: 25 }).meta.totalItems,
     ).toBe(10);
+  });
+});
+
+describe('apiFetch runtime safety', () => {
+  it('rejects non-JSON 200 HTML fallback responses with INVALID_API_RESPONSE', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('<!doctype html><html></html>', {
+        status: 200,
+        headers: { 'content-type': 'text/html' },
+      }),
+    );
+
+    try {
+      await expect(apiFetch('/api/inventory/summary')).rejects.toMatchObject({
+        name: 'ApiError',
+        code: 'INVALID_API_RESPONSE',
+      });
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('normalizes network failures into ApiError and preserves AbortError', async () => {
+    const networkSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    try {
+      await expect(apiFetch('/api/inventory/summary')).rejects.toBeInstanceOf(
+        ApiError,
+      );
+    } finally {
+      networkSpy.mockRestore();
+    }
+
+    const abortError = new DOMException('Aborted', 'AbortError');
+    const abortSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(abortError);
+    try {
+      await expect(apiFetch('/api/inventory/summary')).rejects.toMatchObject({
+        name: 'AbortError',
+      });
+    } finally {
+      abortSpy.mockRestore();
+    }
+  });
+});
+
+describe('product catalog browser persistence', () => {
+  it('persists product create, update, bulk status, and delete across store re-hydration and handles corrupt storage', () => {
+    localStorage.removeItem('sellerpanel_products_v1');
+    mockProductStore.reset({
+      count: null,
+      latencyMs: 0,
+      persist: true,
+      clearPersisted: true,
+    });
+
+    const first = mockProductStore.listProducts({ page: 1, pageSize: 25 }).data[0];
+    mockProductStore.updateProduct(first.id, {
+      ...first,
+      name: 'Persisted Updated Name',
+      stock: 42,
+    });
+    const created = mockProductStore.createProduct({
+      name: 'Persisted Created Product',
+      sku: 'PRS-NEW-001',
+      category: 'Electronics',
+      price: 299,
+      stock: 9,
+      status: 'Active',
+      imageUrl: null,
+    });
+
+    // Re-hydrate from localStorage into a fresh store reset
+    mockProductStore.reset({
+      count: null,
+      latencyMs: 0,
+      persist: true,
+      hydrateFromStorage: true,
+    });
+
+    expect(mockProductStore.getProductById(first.id).name).toBe(
+      'Persisted Updated Name',
+    );
+    expect(mockProductStore.getProductById(first.id).stock).toBe(42);
+    expect(mockProductStore.getProductById(created.id).sku).toBe('PRS-NEW-001');
+
+    // Delete persists across re-hydration too
+    mockProductStore.deleteProduct(created.id);
+    mockProductStore.reset({
+      count: null,
+      latencyMs: 0,
+      persist: true,
+      hydrateFromStorage: true,
+    });
+    expect(() => mockProductStore.getProductById(created.id)).toThrow();
+
+    // Corrupt localStorage payload safely falls back to retail defaults
+    localStorage.setItem('sellerpanel_products_v1', '{not valid json');
+    mockProductStore.reset({
+      count: null,
+      latencyMs: 0,
+      persist: true,
+      hydrateFromStorage: true,
+    });
+    expect(
+      mockProductStore.listProducts({ page: 1, pageSize: 25 }).meta.totalItems,
+    ).toBe(75);
+    localStorage.removeItem('sellerpanel_products_v1');
   });
 });

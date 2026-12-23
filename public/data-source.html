@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SellerPanel — Data source</title>
+<style>body{font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1d1d1f;background:#f5f5f7;margin:0;padding:24px}main{max-width:760px;margin:24px auto;padding:28px;background:white;border:1px solid #e5e5ea;border-radius:12px}h1{font-size:24px}h2{font-size:18px}a{color:#6941c6}</style></head>
+<body><main><h1>About the retail sample</h1>
+<p>SellerPanel uses a small sample from <a href="https://archive.ics.uci.edu/dataset/352/online+retail">UCI Online Retail</a>, published by Daqing Chen (2015), <a href="https://doi.org/10.24432/C5BW33">DOI 10.24432/C5BW33</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<h2>Real records, clearly labeled adaptations</h2>
+<p>The sample contains 57 complete invoices and 75 products from June–December 2011. Original invoice IDs, dates, descriptions and quantities are retained. It is a selected teaching sample, not the retailer's entire sales history or a live Indian business.</p>
+<p>The source records prices in pounds sterling. This app applies a fixed teaching scale of <strong>£1 → ₹100</strong>, giving item prices of approximately ₹50–₹500. This is <strong>not a current or historical exchange-rate claim</strong>. The charts calculate totals from those adapted prices.</p>
+<p>Stock quantities, categories, publication states, buyer aliases and order fulfilment statuses are demo fields, because the source does not provide them. Customer identifiers are omitted. Editing stock or order status changes this local practice session only; it does not contact a seller or customer.</p>
+<h2>How the sample is selected</h2>
+<p>We select the first eligible complete invoice per available trading date between 13 June and 9 December 2011: 1–5 lines, 1–3 units per line, original unit price £0.50–£5.00, and adapted total no more than ₹2,500. Invoices with cancelled, missing or ineligible lines are excluded in full. The latest qualifying invoice is dated 6 December 2011, which anchors the date selector.</p>
+<p>Data preparation is reproducible using <code>scripts/import-retail-sample.py</code>. Source metadata and the original archive checksum are recorded with the dataset.</p>
+<p><a href="/dashboard">Return to SellerPanel</a></p></main></body></html>

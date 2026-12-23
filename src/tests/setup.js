@@ -1,3 +1,5 @@
+import { businessStore } from '@/mocks/businessStore';
+import { resetSettings } from '@/features/settings/settingsStore';
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, vi } from 'vitest';
@@ -11,6 +13,13 @@ if (typeof URL.revokeObjectURL !== 'function') {
   URL.revokeObjectURL = vi.fn();
 }
 
+if (!globalThis.ResizeObserver) {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
 let restoreFetch = null;
 
 beforeAll(() => {
@@ -56,6 +65,8 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  resetSettings();
+  businessStore.reset();
   server.resetHandlers();
   mockProductStore.reset({ count: 35, seed: 42026, latencyMs: 0 });
 });

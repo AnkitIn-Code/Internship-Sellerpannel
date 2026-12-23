@@ -1,3 +1,4 @@
+import { useSettings } from '@/features/settings/useSettings';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/components/ui/Button';
@@ -28,6 +29,7 @@ export function ProductForm({
   onSubmit,
   onCancel,
 }) {
+  const { lowStockThreshold } = useSettings();
   const {
     register,
     control,
@@ -136,7 +138,7 @@ export function ProductForm({
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
-            label="Price (USD)"
+            label="Price (INR)"
             type="number"
             step="0.01"
             min="0"
@@ -152,7 +154,7 @@ export function ProductForm({
             step="1"
             min="0"
             required
-            hint="0 = Out of Stock, 1–10 = Low Stock, >10 = In Stock."
+            hint={`0 = Out of Stock, 1–${lowStockThreshold} = Low Stock, >${lowStockThreshold} = In Stock.`}
             disabled={isSubmitting}
             error={errors.stock?.message}
             {...register('stock', { valueAsNumber: true })}

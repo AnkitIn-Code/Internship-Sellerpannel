@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   createColumnHelper,
   flexRender,
@@ -106,10 +107,13 @@ export function ProductTable({
         cell: ({ row }) => {
           const src = row.original.imageUrl ?? '/placeholders/default.svg';
           return (
-            <div className="flex items-center gap-3">
+            <Link
+              to={`/products/${row.original.id}`}
+              className="group flex items-center gap-3 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sp-accent)]"
+            >
               <img
                 src={src}
-                alt={row.original.name}
+                alt=""
                 width={34}
                 height={34}
                 loading="lazy"
@@ -118,10 +122,10 @@ export function ProductTable({
                 }}
                 className="h-[34px] w-[34px] shrink-0 rounded-[7px] border border-[var(--sp-border)] bg-[var(--sp-bg-secondary)] object-cover"
               />
-              <span className="font-medium text-[var(--sp-text-primary)]">
+              <span className="font-medium text-[var(--sp-text-primary)] group-hover:text-[var(--sp-accent)] group-hover:underline">
                 {row.original.name}
               </span>
-            </div>
+            </Link>
           );
         },
       }),

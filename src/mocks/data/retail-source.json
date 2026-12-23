@@ -1,0 +1,16 @@
+{
+  "title": "UCI Online Retail \u2014 small-invoice teaching sample",
+  "creator": "Daqing Chen (2015)",
+  "doi": "10.24432/C5BW33",
+  "source": "https://archive.ics.uci.edu/dataset/352/online+retail",
+  "download": "https://archive.ics.uci.edu/static/public/352/online+retail.zip",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "archiveSha256": "f5385cbb54bbebf7196389109c6b0621faab0c304e3702548165e71c84aede8b",
+  "referenceDate": "2011-12-06",
+  "firstDate": "2011-06-14",
+  "orders": 57,
+  "products": 75,
+  "selection": "First eligible complete invoice per trading day from 2011-06-13 through 2011-12-09. Non-cancelled, 1\u20135 lines, quantities 1\u20133, GBP unit price 0.50\u20135.00, adapted invoice total at most INR 2500. Invalid invoices excluded in full.",
+  "adaptations": "Prices use a fixed teaching scale of GBP 1 = INR 100, not a live or historical FX quote. Categories, stock, publication state, buyer aliases and fulfilment status are demo fields. Original invoice dates, IDs, descriptions and quantities retained. Customer IDs are not distributed."
+}

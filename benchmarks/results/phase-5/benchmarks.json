@@ -1,0 +1,445 @@
+{
+  "metadata": {
+    "stage": "phase-5",
+    "gitCommit": "e0735ff",
+    "timestamp": "2026-11-28T02:55:32.385Z",
+    "os": "Linux 7.0.0-43-generic (x64)",
+    "cpu": "11th Gen Intel(R) Core(TM) i3-1115G4 @ 3.00GHz",
+    "cpuCores": 4,
+    "totalMemoryGB": 6.75,
+    "nodeVersion": "v24.22.0",
+    "browserVersion": "Chromium 159.0.8154.6",
+    "viewport": "1440x900",
+    "simulatedMswLatencyMs": 60,
+    "seed": 42026,
+    "trialsPerLatencyBenchmark": 20,
+    "warmupRuns": 3
+  },
+  "benchmarks": {
+    "bundle": {
+      "distJsAssets": [
+        {
+          "file": "assets/CreateProductPage-CzZHVK0z.js",
+          "rawBytes": 1525,
+          "gzipBytes": 814
+        },
+        {
+          "file": "assets/CustomersPage-V4rTMWec.js",
+          "rawBytes": 3029,
+          "gzipBytes": 1344
+        },
+        {
+          "file": "assets/DashboardPage-C6B5hLYz.js",
+          "rawBytes": 488162,
+          "gzipBytes": 139235
+        },
+        {
+          "file": "assets/EditProductPage-Ocx5VcKF.js",
+          "rawBytes": 2589,
+          "gzipBytes": 1130
+        },
+        {
+          "file": "assets/Input-Ft5J1LYN.js",
+          "rawBytes": 1327,
+          "gzipBytes": 657
+        },
+        {
+          "file": "assets/InventoryPage-BkGmP-GG.js",
+          "rawBytes": 4272,
+          "gzipBytes": 1846
+        },
+        {
+          "file": "assets/OrdersPage-Bik8X2yi.js",
+          "rawBytes": 3968,
+          "gzipBytes": 1637
+        },
+        {
+          "file": "assets/ProductForm-BBsVkfxJ.js",
+          "rawBytes": 48475,
+          "gzipBytes": 17397
+        },
+        {
+          "file": "assets/SettingsPage-CirLTZTV.js",
+          "rawBytes": 2274,
+          "gzipBytes": 1070
+        },
+        {
+          "file": "assets/api-D38dAGFE.js",
+          "rawBytes": 496,
+          "gzipBytes": 355
+        },
+        {
+          "file": "assets/browser-JfH557Nu.js",
+          "rawBytes": 311526,
+          "gzipBytes": 102585
+        },
+        {
+          "file": "assets/businessStore-Yr2lwKJf.js",
+          "rawBytes": 3691,
+          "gzipBytes": 1668
+        },
+        {
+          "file": "assets/calculations-D4X20lDR.js",
+          "rawBytes": 2274,
+          "gzipBytes": 1088
+        },
+        {
+          "file": "assets/components-CCMv7O00.js",
+          "rawBytes": 3951,
+          "gzipBytes": 1530
+        },
+        {
+          "file": "assets/index-B5EWqZPb.js",
+          "rawBytes": 411020,
+          "gzipBytes": 125517
+        },
+        {
+          "file": "assets/productSchema-bjI4ovWH.js",
+          "rawBytes": 54292,
+          "gzipBytes": 12689
+        }
+      ],
+      "totalDistRawBytes": 1342871,
+      "totalDistGzipBytes": 410562,
+      "initialProductsRouteJsChunks": [
+        {
+          "pathname": "/assets/index-B5EWqZPb.js",
+          "resourceType": "script",
+          "rawBytes": 411020,
+          "gzipBytes": 125517
+        },
+        {
+          "pathname": "/assets/browser-JfH557Nu.js",
+          "resourceType": "script",
+          "rawBytes": 311526,
+          "gzipBytes": 102585
+        }
+      ],
+      "initialProductsRouteJsChunkCount": 2,
+      "initialProductsRouteJsRawBytes": 722546,
+      "initialProductsRouteJsGzipBytes": 228102,
+      "initialAllAssets": [
+        {
+          "pathname": "/products",
+          "resourceType": "document",
+          "rawBytes": 478,
+          "gzipBytes": 330
+        },
+        {
+          "pathname": "/assets/index-DzdemLyk.css",
+          "resourceType": "stylesheet",
+          "rawBytes": 35050,
+          "gzipBytes": 7074
+        },
+        {
+          "pathname": "/assets/index-B5EWqZPb.js",
+          "resourceType": "script",
+          "rawBytes": 411020,
+          "gzipBytes": 125517
+        },
+        {
+          "pathname": "/assets/browser-JfH557Nu.js",
+          "resourceType": "script",
+          "rawBytes": 311526,
+          "gzipBytes": 102585
+        },
+        {
+          "pathname": "/placeholders/books.svg",
+          "resourceType": "image",
+          "rawBytes": 434,
+          "gzipBytes": 249
+        },
+        {
+          "pathname": "/placeholders/electronics.svg",
+          "resourceType": "image",
+          "rawBytes": 340,
+          "gzipBytes": 218
+        },
+        {
+          "pathname": "/placeholders/clothing.svg",
+          "resourceType": "image",
+          "rawBytes": 347,
+          "gzipBytes": 247
+        },
+        {
+          "pathname": "/placeholders/home-and-kitchen.svg",
+          "resourceType": "image",
+          "rawBytes": 344,
+          "gzipBytes": 230
+        },
+        {
+          "pathname": "/placeholders/accessories.svg",
+          "resourceType": "image",
+          "rawBytes": 358,
+          "gzipBytes": 227
+        },
+        {
+          "pathname": "/placeholders/sports.svg",
+          "resourceType": "image",
+          "rawBytes": 336,
+          "gzipBytes": 219
+        },
+        {
+          "pathname": "/assets/api-D38dAGFE.js",
+          "resourceType": "script",
+          "rawBytes": 496,
+          "gzipBytes": 355
+        },
+        {
+          "pathname": "/assets/components-CCMv7O00.js",
+          "resourceType": "script",
+          "rawBytes": 3951,
+          "gzipBytes": 1530
+        },
+        {
+          "pathname": "/assets/calculations-D4X20lDR.js",
+          "resourceType": "script",
+          "rawBytes": 2274,
+          "gzipBytes": 1088
+        },
+        {
+          "pathname": "/assets/DashboardPage-C6B5hLYz.js",
+          "resourceType": "script",
+          "rawBytes": 488162,
+          "gzipBytes": 139235
+        },
+        {
+          "pathname": "/assets/businessStore-Yr2lwKJf.js",
+          "resourceType": "script",
+          "rawBytes": 3691,
+          "gzipBytes": 1668
+        },
+        {
+          "pathname": "/assets/CreateProductPage-CzZHVK0z.js",
+          "resourceType": "script",
+          "rawBytes": 1525,
+          "gzipBytes": 814
+        },
+        {
+          "pathname": "/assets/Input-Ft5J1LYN.js",
+          "resourceType": "script",
+          "rawBytes": 1327,
+          "gzipBytes": 657
+        },
+        {
+          "pathname": "/assets/ProductForm-BBsVkfxJ.js",
+          "resourceType": "script",
+          "rawBytes": 48475,
+          "gzipBytes": 17397
+        },
+        {
+          "pathname": "/assets/productSchema-bjI4ovWH.js",
+          "resourceType": "script",
+          "rawBytes": 54292,
+          "gzipBytes": 12689
+        }
+      ],
+      "totalInitialAssetBytes": 760233,
+      "totalInitialAssetGzipBytes": 236896,
+      "initialTableAvailableMs": 924.08,
+      "routeNavTimings": {
+        "dashboardMs": 920.36,
+        "dashboardNewJsChunks": [
+          {
+            "pathname": "/assets/api-D38dAGFE.js",
+            "resourceType": "script",
+            "rawBytes": 496,
+            "gzipBytes": 355
+          },
+          {
+            "pathname": "/assets/components-CCMv7O00.js",
+            "resourceType": "script",
+            "rawBytes": 3951,
+            "gzipBytes": 1530
+          },
+          {
+            "pathname": "/assets/calculations-D4X20lDR.js",
+            "resourceType": "script",
+            "rawBytes": 2274,
+            "gzipBytes": 1088
+          },
+          {
+            "pathname": "/assets/DashboardPage-C6B5hLYz.js",
+            "resourceType": "script",
+            "rawBytes": 488162,
+            "gzipBytes": 139235
+          },
+          {
+            "pathname": "/assets/businessStore-Yr2lwKJf.js",
+            "resourceType": "script",
+            "rawBytes": 3691,
+            "gzipBytes": 1668
+          }
+        ],
+        "createProductMs": 856.38,
+        "createProductNewJsChunks": [
+          {
+            "pathname": "/assets/CreateProductPage-CzZHVK0z.js",
+            "resourceType": "script",
+            "rawBytes": 1525,
+            "gzipBytes": 814
+          },
+          {
+            "pathname": "/assets/Input-Ft5J1LYN.js",
+            "resourceType": "script",
+            "rawBytes": 1327,
+            "gzipBytes": 657
+          },
+          {
+            "pathname": "/assets/ProductForm-BBsVkfxJ.js",
+            "resourceType": "script",
+            "rawBytes": 48475,
+            "gzipBytes": 17397
+          },
+          {
+            "pathname": "/assets/productSchema-bjI4ovWH.js",
+            "resourceType": "script",
+            "rawBytes": 54292,
+            "gzipBytes": 12689
+          }
+        ]
+      }
+    },
+    "scalability": [
+      {
+        "datasetSize": 1000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 986.38,
+        "expectedElectronicsCount": 167,
+        "filteredSummaryText": "167 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 16.31,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 10000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 882.99,
+        "expectedElectronicsCount": 1667,
+        "filteredSummaryText": "1,667 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 19.55,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 25000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 953.77,
+        "expectedElectronicsCount": 4167,
+        "filteredSummaryText": "4,167 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 19.55,
+        "browserErrorCount": 0,
+        "errors": []
+      },
+      {
+        "datasetSize": 50000,
+        "seed": 42026,
+        "success": true,
+        "initToTableVisibleMs": 1034.04,
+        "expectedElectronicsCount": 8334,
+        "filteredSummaryText": "8,334 products found",
+        "categoryFilterVerified": true,
+        "sortingVerifiedCrossPage": true,
+        "searchCorrect": true,
+        "usedJSHeapMB": 31.57,
+        "browserErrorCount": 0,
+        "errors": []
+      }
+    ],
+    "searchEfficiency": {
+      "datasetSize": 1000,
+      "rapidTyping": {
+        "keystrokeDelayMs": 40,
+        "queryPattern": "9-character unique SKUs (uncached)",
+        "allTrialsCorrect": true,
+        "requestsInitiated": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCompleted": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCancelled": {
+          "trials": 20,
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "firstKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 756.1,
+          "p95Ms": 1331.33,
+          "minMs": 711.6,
+          "maxMs": 1345.83
+        },
+        "lastKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 319.21,
+          "p95Ms": 558.23,
+          "minMs": 298.32,
+          "maxMs": 632.94
+        }
+      },
+      "realisticTyping": {
+        "keystrokeDelayMs": 150,
+        "queryPattern": "9-character unique SKUs (uncached)",
+        "allTrialsCorrect": true,
+        "requestsInitiated": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCompleted": {
+          "trials": 20,
+          "median": 1,
+          "p95": 1,
+          "min": 1,
+          "max": 1
+        },
+        "requestsCancelled": {
+          "trials": 20,
+          "median": 0,
+          "p95": 0,
+          "min": 0,
+          "max": 0
+        },
+        "firstKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 1671.39,
+          "p95Ms": 1725.28,
+          "minMs": 1595.23,
+          "maxMs": 1853.11
+        },
+        "lastKeystrokeToResultsLatency": {
+          "trials": 20,
+          "medianMs": 220.55,
+          "p95Ms": 247.88,
+          "minMs": 186.96,
+          "maxMs": 376.73
+        }
+      }
+    }
+  }
+}

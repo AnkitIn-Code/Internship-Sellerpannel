@@ -32,6 +32,7 @@ export function Pagination({
   onPageChange,
   onPageSizeChange,
   disabled = false,
+  itemLabel = 'products',
 }) {
   const startItem = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
   const endItem = Math.min(page * pageSize, totalItems);
@@ -53,7 +54,7 @@ export function Pagination({
           <span className="font-medium text-[var(--sp-text-primary)] tabular-nums">
             {totalItems.toLocaleString()}
           </span>{' '}
-          products
+          {itemLabel}
         </span>
         <label className="inline-flex items-center gap-2">
           <span>Rows per page</span>

@@ -23,3 +23,18 @@ node benchmarks/scripts/run-benchmarks.mjs --stage=final
 node benchmarks/scripts/run-lighthouse.mjs --stage=final
 node benchmarks/scripts/profile-store.mjs --stage=final
 ```
+
+## Phase 5 workspace verification
+
+Use `run-benchmarks-phase5.mjs` for the expanded workspace. It retains the
+original Products workloads and 20 measured trials after 3 warmups per search
+typing speed, adapting only navigation to the new Overview Inventory tab.
+Original benchmark scripts remain available for historical builds.
+
+```sh
+node benchmarks/scripts/run-benchmarks-phase5.mjs --stage=phase-5 --only=bundle,scalability,search
+node benchmarks/scripts/run-lighthouse.mjs --stage=phase-5
+```
+
+Treat Overview as a new analytics workload. Do not directly compare its timing
+against the former catalog-summary dashboard.

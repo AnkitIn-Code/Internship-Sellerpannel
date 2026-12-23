@@ -1,7 +1,8 @@
-import { Suspense, lazy } from 'react';
-import { Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, createElement } from 'react';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProductsPage } from '@/pages/ProductsPage';
 
@@ -13,11 +14,20 @@ const CreateProductPage = lazy(() =>
     default: m.CreateProductPage,
   })),
 );
+const ProductDetailPage = lazy(() =>
+  import('@/pages/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  })),
+);
 const EditProductPage = lazy(() =>
   import('@/pages/EditProductPage').then((m) => ({
     default: m.EditProductPage,
   })),
 );
+
+const OrdersPage = lazy(() => import('@/pages/OrdersPage'));
+const InventoryPage = lazy(() => import('@/pages/InventoryPage'));
+const SettingsPage = lazy(() => import('@/pages/SettingsPage'));
 
 function RouteLoadingFallback() {
   return (
@@ -38,6 +48,18 @@ function RouteLoadingFallback() {
   );
 }
 
+function LazyRoute({ children }) {
+  const location = useLocation();
+  return (
+    <ErrorBoundary
+      resetKey={location.key}
+      title="Unable to load this page"
+    >
+      <Suspense fallback={<RouteLoadingFallback />}>{children}</Suspense>
+    </ErrorBoundary>
+  );
+}
+
 export function AppRouter() {
   return (
     <Routes>
@@ -46,26 +68,53 @@ export function AppRouter() {
         <Route
           path="/dashboard"
           element={
-            <Suspense fallback={<RouteLoadingFallback />}>
+            <LazyRoute>
               <DashboardPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route path="/products" element={<ProductsPage />} />
         <Route
+          path="/customers"
+          element={<Navigate to="/dashboard" replace />}
+        />
+        <Route
+          path="/analytics"
+          element={<Navigate to="/dashboard" replace />}
+        />
+        {[
+          ['/orders', OrdersPage],
+          ['/inventory', InventoryPage],
+          ['/settings', SettingsPage],
+        ].map(([path, Page]) => (
+          <Route
+            key={path}
+            path={path}
+            element={<LazyRoute>{createElement(Page)}</LazyRoute>}
+          />
+        ))}
+        <Route
           path="/products/new"
           element={
-            <Suspense fallback={<RouteLoadingFallback />}>
+            <LazyRoute>
               <CreateProductPage />
-            </Suspense>
+            </LazyRoute>
+          }
+        />
+        <Route
+          path="/products/:id"
+          element={
+            <LazyRoute>
+              <ProductDetailPage />
+            </LazyRoute>
           }
         />
         <Route
           path="/products/:id/edit"
           element={
-            <Suspense fallback={<RouteLoadingFallback />}>
+            <LazyRoute>
               <EditProductPage />
-            </Suspense>
+            </LazyRoute>
           }
         />
         <Route

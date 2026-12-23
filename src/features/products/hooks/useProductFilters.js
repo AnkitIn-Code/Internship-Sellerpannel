@@ -1,3 +1,5 @@
+import { useSettings } from '@/features/settings/useSettings';
+import { getSettings } from '@/features/settings/settingsStore';
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -26,12 +28,12 @@ function parseEnum(value, allowed, fallback) {
   return fallback;
 }
 
-function parsePageSize(value) {
+function parsePageSize(value, fallback) {
   const parsed = Number(value);
   if (PAGE_SIZE_OPTIONS.includes(parsed)) {
     return parsed;
   }
-  return DEFAULT_STATE.pageSize;
+  return fallback;
 }
 
 function parsePage(value) {
@@ -43,6 +45,7 @@ function parsePage(value) {
 }
 
 export function useProductFilters() {
+  const settings = useSettings();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = useMemo(() => {
@@ -78,9 +81,9 @@ export function useProductFilters() {
       sortBy,
       sortOrder,
       page: parsePage(searchParams.get('page')),
-      pageSize: parsePageSize(searchParams.get('pageSize')),
+      pageSize: parsePageSize(searchParams.get('pageSize'), settings.pageSize),
     };
-  }, [searchParams]);
+  }, [searchParams, settings]);
 
   const updateParams = useCallback(
     (patch, resetPage = false) => {
@@ -115,7 +118,7 @@ export function useProductFilters() {
             applyParam('sortOrder', patch.sortOrder, DEFAULT_STATE.sortOrder);
           }
           if ('pageSize' in patch) {
-            applyParam('pageSize', patch.pageSize, DEFAULT_STATE.pageSize);
+            applyParam('pageSize', patch.pageSize, getSettings().pageSize);
           }
           if (resetPage) {
             next.delete('page');
@@ -171,7 +174,7 @@ export function useProductFilters() {
       (prev) => {
         const next = new URLSearchParams();
         const pageSize = prev.get('pageSize');
-        if (pageSize && pageSize !== String(DEFAULT_STATE.pageSize)) {
+        if (pageSize) {
           next.set('pageSize', pageSize);
         }
         return next;

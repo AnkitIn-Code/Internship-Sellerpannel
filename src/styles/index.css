@@ -69,3 +69,18 @@
     -moz-osx-font-smoothing: grayscale;
   }
 }
+
+@layer utilities {
+  .workspace-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #b8b8be transparent;
+    scrollbar-gutter: stable;
+  }
+  .workspace-scroll::-webkit-scrollbar { width: 8px; }
+  .workspace-scroll::-webkit-scrollbar-track { background: transparent; }
+  .workspace-scroll::-webkit-scrollbar-thumb {
+    background: #b8b8be;
+    border: 2px solid white;
+    border-radius: 8px;
+  }
+}

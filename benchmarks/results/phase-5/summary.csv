@@ -1,0 +1,14 @@
+benchmark,workload,metric,value,unit
+scalability,1000_products,initToTableVisibleMs,986.38,ms
+scalability,10000_products,initToTableVisibleMs,882.99,ms
+scalability,25000_products,initToTableVisibleMs,953.77,ms
+scalability,50000_products,initToTableVisibleMs,1034.04,ms
+searchEfficiency,rapid_40ms_9char,requestsInitiatedMedian,1,requests
+searchEfficiency,rapid_40ms_9char,firstKeyLatencyMedianMs,756.1,ms
+searchEfficiency,rapid_40ms_9char,lastKeyLatencyMedianMs,319.21,ms
+searchEfficiency,realistic_150ms_9char,requestsInitiatedMedian,1,requests
+searchEfficiency,realistic_150ms_9char,firstKeyLatencyMedianMs,1671.39,ms
+searchEfficiency,realistic_150ms_9char,lastKeyLatencyMedianMs,220.55,ms
+bundle,initial_products_route,jsRawBytes,722546,bytes
+bundle,initial_products_route,jsGzipBytes,228102,bytes
+bundle,initial_products_route,totalAssetBytes,760233,bytes

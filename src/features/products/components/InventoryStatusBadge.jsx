@@ -1,3 +1,4 @@
+import { useSettings } from '@/features/settings/useSettings';
 import { Badge } from '@/components/ui/Badge';
 import {
   getStockAvailability,
@@ -11,6 +12,7 @@ const STOCK_BADGE_VARIANT = {
 };
 
 export function InventoryStatusBadge({ stock }) {
+  useSettings();
   const availability = getStockAvailability(stock);
   return (
     <Badge variant={STOCK_BADGE_VARIANT[availability]} dot>

@@ -1,3 +1,5 @@
+import retailProducts from './data/retail-products.json';
+import { getSettings } from '@/features/settings/settingsStore';
 import {
   DEFAULT_DATASET_SEED,
   generateSyntheticProducts,
@@ -22,6 +24,46 @@ export class StoreNotFoundError extends Error {
   }
 }
 
+const PRODUCTS_STORAGE_KEY = 'sellerpanel_products_v1';
+
+function isValidStoredProduct(item) {
+  return (
+    Boolean(item) &&
+    typeof item === 'object' &&
+    typeof item.id === 'string' &&
+    typeof item.name === 'string' &&
+    typeof item.sku === 'string' &&
+    typeof item.category === 'string' &&
+    typeof item.price === 'number' &&
+    Number.isFinite(item.price) &&
+    typeof item.stock === 'number' &&
+    Number.isInteger(item.stock) &&
+    typeof item.status === 'string'
+  );
+}
+
+function readPersistedCatalog() {
+  try {
+    const raw = globalThis.localStorage?.getItem(PRODUCTS_STORAGE_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    if (
+      !parsed ||
+      parsed.version !== 1 ||
+      !Array.isArray(parsed.products) ||
+      !parsed.products.every(isValidStoredProduct)
+    ) {
+      globalThis.localStorage?.removeItem(PRODUCTS_STORAGE_KEY);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 class MockProductStore {
   constructor() {
     this.products = [];
@@ -37,15 +79,45 @@ class MockProductStore {
     this.nextSequence = 1;
     this.latencyMs = 60;
     this.simulatedError = null;
+    this.persistenceEnabled = false;
     this.initialized = false;
   }
 
   ensureInitialized() {
+    const threshold = getSettings().lowStockThreshold;
+    if (this.threshold !== threshold) {
+      this.threshold = threshold;
+      this.stockAvailability = this.products.map(p => getStockAvailability(p.stock));
+      this.invalidateDerivedCaches({ keepSortCache: true });
+    }
     if (!this.initialized) {
+      const count = resolveConfiguredDatasetSize();
+      const shouldPersist =
+        count === null && import.meta.env.MODE !== 'test';
       this.reset({
-        count: resolveConfiguredDatasetSize(),
+        count,
         seed: DEFAULT_DATASET_SEED,
+        persist: shouldPersist,
+        hydrateFromStorage: shouldPersist,
       });
+    }
+  }
+
+  saveToStorage() {
+    if (!this.persistenceEnabled) {
+      return;
+    }
+    try {
+      globalThis.localStorage?.setItem(
+        PRODUCTS_STORAGE_KEY,
+        JSON.stringify({
+          version: 1,
+          nextSequence: this.nextSequence,
+          products: this.products,
+        }),
+      );
+    } catch {
+      // Ignore storage quota or restricted environment failures cleanly.
     }
   }
 
@@ -100,9 +172,28 @@ class MockProductStore {
   }
 
   reset(options) {
-    const count = options?.count ?? resolveConfiguredDatasetSize();
+    const count =
+      options && 'count' in options
+        ? options.count
+        : resolveConfiguredDatasetSize();
     const seed = options?.seed ?? DEFAULT_DATASET_SEED;
-    const rawProducts = generateSyntheticProducts(count, seed);
+    const persist = Boolean(options?.persist) && count === null;
+    const persisted =
+      persist && options?.hydrateFromStorage ? readPersistedCatalog() : null;
+
+    if (options?.clearPersisted) {
+      try {
+        globalThis.localStorage?.removeItem(PRODUCTS_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors cleanly.
+      }
+    }
+
+    const rawProducts = persisted
+      ? persisted.products
+      : count === null
+        ? structuredClone(retailProducts)
+        : generateSyntheticProducts(count, seed);
     const len = rawProducts.length;
 
     this.products = rawProducts;
@@ -115,6 +206,7 @@ class MockProductStore {
     this.skuToId.clear();
     this.invalidateDerivedCaches();
 
+    let maxParsedSeq = len;
     for (let i = 0; i < len; i += 1) {
       const p = rawProducts[i];
       const skuL = p.sku.toLowerCase();
@@ -125,12 +217,24 @@ class MockProductStore {
       this.seq[i] = i + 1;
       this.byId.set(p.id, i);
       this.skuToId.set(skuL, p.id);
+
+      const match = /^prod-(\d+)$/.exec(p.id);
+      if (match) {
+        const numericId = Number(match[1]);
+        if (numericId > maxParsedSeq) {
+          maxParsedSeq = numericId;
+        }
+      }
     }
 
-    this.nextSequence = len + 1;
+    const persistedNext = Number(persisted?.nextSequence);
+    this.nextSequence = Number.isInteger(persistedNext) && persistedNext > maxParsedSeq
+      ? persistedNext
+      : maxParsedSeq + 1;
     this.latencyMs =
       options?.latencyMs ?? (import.meta.env.MODE === 'test' ? 0 : 60);
     this.simulatedError = null;
+    this.persistenceEnabled = persist;
     this.initialized = true;
   }
 
@@ -276,6 +380,7 @@ class MockProductStore {
     this.byId.set(created.id, newIndex);
     this.skuToId.set(skuLower, created.id);
     this.invalidateDerivedCaches();
+    this.saveToStorage();
 
     return created;
   }
@@ -320,6 +425,7 @@ class MockProductStore {
     this.skuLower[index] = skuLower;
     this.stockAvailability[index] = getStockAvailability(updated.stock);
     this.invalidateDerivedCaches();
+    this.saveToStorage();
     return updated;
   }
 
@@ -352,6 +458,7 @@ class MockProductStore {
     this.stockAvailability.pop();
     this.seq.pop();
     this.invalidateDerivedCaches();
+    this.saveToStorage();
   }
 
   bulkUpdateStatus(ids, status) {
@@ -380,6 +487,7 @@ class MockProductStore {
     if (updatedIds.length > 0) {
       // Status updates do not affect name, price, stock, or createdAt sort order.
       this.invalidateDerivedCaches({ keepSortCache: true });
+      this.saveToStorage();
     }
 
     return {
@@ -399,9 +507,15 @@ class MockProductStore {
     let lowStockProducts = 0;
     let outOfStockProducts = 0;
     const lowStockPool = [];
+    let totalUnits = 0;
+    let retailValue = 0;
+    const categories = new Map();
 
     for (let i = 0; i < this.products.length; i += 1) {
       const product = this.products[i];
+      totalUnits += product.stock;
+      retailValue += Math.round(product.price * 100) * product.stock;
+      categories.set(product.category, (categories.get(product.category) ?? 0) + product.stock);
       if (product.status === 'Active') {
         activeProducts += 1;
       }
@@ -423,6 +537,14 @@ class MockProductStore {
 
     this.summaryCache = {
       totalProducts: this.products.length,
+      totalUnits, retailValue,
+      categories: [...categories].map(([name, value]) => ({ name, value })),
+      health: [
+        { name: 'In Stock', value: this.products.length - lowStockProducts - outOfStockProducts },
+        { name: 'Low Stock', value: lowStockProducts },
+        { name: 'Out of Stock', value: outOfStockProducts },
+      ],
+      restockItems: this.products.filter(p => p.stock <= getSettings().lowStockThreshold).sort((a,b) => a.stock-b.stock).slice(0,5),
       activeProducts,
       lowStockProducts,
       outOfStockProducts,

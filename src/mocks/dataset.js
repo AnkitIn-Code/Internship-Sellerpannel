@@ -94,7 +94,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * Lightweight deterministic 32-bit PRNG (Mulberry32) replacing the full
  * @faker-js/faker English dictionary bundle in browser runtime builds.
  */
-function createSeededRng(seed) {
+export function createSeededRng(seed) {
   let state = seed >>> 0;
   return function nextFloat() {
     state = (state + 0x6d2b79f5) | 0;
@@ -136,7 +136,7 @@ export function generateSyntheticProducts(
     }
 
     const status = randomInt(rng, 1, 100) <= 75 ? 'Active' : 'Draft';
-    const priceCents = randomInt(rng, 800, 49999);
+    const priceCents = randomInt(rng, 4900, 99900);
     const price = Number((priceCents / 100).toFixed(2));
 
     const createdDaysAgo = randomInt(rng, 1, 365);
@@ -192,5 +192,5 @@ export function resolveConfiguredDatasetSize() {
     }
   }
 
-  return DEFAULT_DATASET_SIZE;
+  return null; // Default app uses the imported retail sample; explicit sizes remain available for benchmarks.
 }
